@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -42,7 +43,6 @@
     button{cursor:pointer}
     .shell{width:min(1280px,94vw);margin:auto;padding:26px 0 60px}
 
-    /* HERO */
     .hero{
       display:grid;
       grid-template-columns:minmax(0,1.5fr) minmax(290px,.7fr);
@@ -90,10 +90,7 @@
       letter-spacing:-.075em;
       position:relative;z-index:1;
     }
-    .gradient-text{
-      color:var(--accent);
-      background:none;
-    }
+    .gradient-text{color:var(--accent);background:none}
     .hero-copy{
       max-width:690px;
       margin-top:20px;
@@ -150,7 +147,6 @@
     .stat strong{display:block;font-size:1.05rem;color:#fff}
     .stat span{display:block;margin-top:3px;font-size:.7rem;color:#9eabc0;text-transform:uppercase;font-weight:800}
 
-    /* TABS */
     .tabs{
       display:flex;
       align-items:center;
@@ -182,7 +178,6 @@
     .tab-content{display:none}
     .tab-content.active{display:block}
 
-    /* SEARCH */
     .search-zone{
       position:sticky;
       top:12px;
@@ -294,7 +289,6 @@
     .dropdown-item i{color:var(--accent)}
     .dropdown-empty{padding:15px;text-align:center;color:var(--muted);font-weight:800}
 
-    /* RESULTS */
     .status{min-height:36px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:8px;color:var(--muted);font-weight:700}
     .status .pill{
       display:inline-flex;gap:8px;align-items:center;
@@ -381,7 +375,6 @@
     .empty i,.loading-card i{font-size:2.1rem;margin-bottom:12px;color:var(--accent)}
     .empty h3,.loading-card h3{color:var(--ink);margin-bottom:5px}
 
-    /* MODAL */
     .modal{
       position:fixed;inset:0;
       display:none;align-items:center;justify-content:center;
@@ -391,6 +384,8 @@
       z-index:10000;
     }
     .modal.active{display:flex;animation:fadeIn .18s ease both}
+
+    /* Reproductor integrado Vidarium */
     .player-modal-box{
       width:min(1200px,96vw);
       background:#080808;
@@ -410,6 +405,7 @@
       height:100%;
       border:0;
     }
+
     @keyframes fadeIn{from{opacity:0}to{opacity:1}}
     .modal-box{
       width:min(920px,96vw);
@@ -488,7 +484,6 @@
       transform:none;
     }
 
-    /* MUNDIAL */
     .mundial-panel{
       height:78vh;
       min-height:520px;
@@ -499,14 +494,12 @@
       box-shadow:var(--shadow);
       padding:14px;
     }
-
     .mundial-switch{
       display:flex;
       gap:8px;
       margin-bottom:12px;
       justify-content:center;
     }
-
     .mundial-switch button{
       padding:10px 18px;
       border:0;
@@ -516,16 +509,8 @@
       font-weight:900;
       transition:.2s;
     }
-
-    .mundial-switch button.active{
-      background:var(--accent);
-    }
-
-    .mundial-video{
-      width:100%;
-      height:calc(100% - 55px);
-    }
-
+    .mundial-switch button.active{background:var(--accent)}
+    .mundial-video{width:100%;height:calc(100% - 55px)}
     .mundial-video iframe{
       width:100%;
       height:100%;
@@ -534,10 +519,7 @@
       background:#000;
       border-radius:14px;
     }
-
-    .mundial-video iframe.active{
-      display:block;
-    }
+    .mundial-video iframe.active{display:block}
 
     @media(max-width:900px){
       .hero{grid-template-columns:1fr}
@@ -569,8 +551,6 @@
       .poster{height:400px}
     }
 
-
-    /* MODO OSCURO */
     body.dark-mode{
       --bg:#080808;
       --surface:#111111;
@@ -587,7 +567,6 @@
       background:#111111;
       color:#e6e6e6;
     }
-
     body.dark-mode .movie-card,
     body.dark-mode .detail,
     body.dark-mode .selector-box,
@@ -596,19 +575,9 @@
       border-color:#334155;
       color:#e6e6e6;
     }
-
-    body.dark-mode .tab-btn{
-      color:#c7c7c7;
-    }
-
-    body.dark-mode .tab-btn.active{
-      background:#f8fafc;
-      color:#111827;
-    }
-
-    body.dark-mode input{
-      color:#e6e6e6;
-    }
+    body.dark-mode .tab-btn{color:#c7c7c7}
+    body.dark-mode .tab-btn.active{background:#f8fafc;color:#111827}
+    body.dark-mode input{color:#e6e6e6}
 
     .theme-toggle{
       position:fixed;
@@ -625,10 +594,6 @@
       font-size:1.2rem;
     }
 
-
-  
-
-    /* MEJORAS MODO OSCURO */
     body.dark-mode .hero-side,
     body.dark-mode .spotlight,
     body.dark-mode .search-box,
@@ -644,93 +609,46 @@
       color:#d8d8d8;
       border-color:#334155;
     }
-
     body.dark-mode .hero-main h1,
     body.dark-mode h1,
     body.dark-mode h2,
     body.dark-mode h3,
-    body.dark-mode strong{
-      color:#e6e6e6;
-    }
-
+    body.dark-mode strong{color:#e6e6e6}
     body.dark-mode p,
     body.dark-mode .hero-copy,
     body.dark-mode .results-head p,
     body.dark-mode .overview,
     body.dark-mode .detail span,
-    body.dark-mode .dropdown-item small{
-      color:#94a3b8;
-    }
-
+    body.dark-mode .dropdown-item small{color:#94a3b8}
     body.dark-mode .search-zone{
       background:rgba(15,23,42,.95);
       border-color:#334155;
     }
-
     body.dark-mode .search-box input,
     body.dark-mode .selector-input-wrap input{
       background:transparent;
       color:#e6e6e6;
     }
-
-    body.dark-mode input::placeholder{
-      color:#64748b;
-    }
-
-    body.dark-mode .dropdown-item{
-      color:#e6e6e6;
-    }
-
-    body.dark-mode .dropdown-item:hover{
-      background:#1e293b;
-    }
-
-    body.dark-mode .movie-card{
-      background:#111827;
-      border-color:#334155;
-    }
-
-    body.dark-mode .card-info{
-      background:#111827;
-    }
-
-    body.dark-mode .detail{
-      background:#0d0d0d;
-      border-color:#334155;
-    }
-
+    body.dark-mode input::placeholder{color:#64748b}
+    body.dark-mode .dropdown-item{color:#e6e6e6}
+    body.dark-mode .dropdown-item:hover{background:#1e293b}
+    body.dark-mode .movie-card{background:#111827;border-color:#334155}
+    body.dark-mode .card-info{background:#111827}
+    body.dark-mode .detail{background:#0d0d0d;border-color:#334155}
     body.dark-mode .modal-top{
       background:rgba(15,23,42,.95);
       border-color:#334155;
     }
-
     body.dark-mode .close{
       background:#1e293b;
       color:#d8d8d8;
       border-color:#475569;
     }
+    body.dark-mode .tabs{background:#1e293b;border-color:#334155}
+    body.dark-mode .tab-btn{color:#c7c7c7}
+    body.dark-mode .stat{background:rgba(255,255,255,.05);border-color:#334155}
+    body.dark-mode .copy{background:#312e81;color:#c7d2fe}
 
-    body.dark-mode .tabs{
-      background:#1e293b;
-      border-color:#334155;
-    }
-
-    body.dark-mode .tab-btn{
-      color:#c7c7c7;
-    }
-
-    body.dark-mode .stat{
-      background:rgba(255,255,255,.05);
-      border-color:#334155;
-    }
-
-    body.dark-mode .copy{
-      background:#312e81;
-      color:#c7d2fe;
-    }
-
-
-    /* AJUSTE DE PALETA: SOLO COLORES */
     :root{
       --bg:#f1f1f1;
       --surface:#f4f5f6;
@@ -746,12 +664,7 @@
       --shadow:0 18px 50px rgba(0,0,0,.10);
       --shadow-sm:0 8px 24px rgba(0,0,0,.08);
     }
-
-    body{
-      color:var(--ink);
-      background:var(--bg);
-    }
-
+    body{color:var(--ink);background:var(--bg)}
     body.dark-mode{
       --bg:#000000;
       --surface:#080808;
@@ -767,7 +680,6 @@
       --shadow:0 18px 50px rgba(0,0,0,.65);
       --shadow-sm:0 8px 24px rgba(0,0,0,.45);
     }
-
     body.dark-mode .hero-side,
     body.dark-mode .spotlight,
     body.dark-mode .search-box,
@@ -783,19 +695,11 @@
       color:#ffffff;
       border-color:#2b2b2b;
     }
-
     body.dark-mode h1,
     body.dark-mode h2,
     body.dark-mode h3,
-    body.dark-mode strong{
-      color:#ffffff;
-    }
-
-    body.dark-mode .tab-btn.active{
-      background:#ffffff;
-      color:#000000;
-    }
-
+    body.dark-mode strong{color:#ffffff}
+    body.dark-mode .tab-btn.active{background:#ffffff;color:#000000}
   </style>
 </head>
 <body>
@@ -894,62 +798,22 @@
 
     <section id="mundialTab" class="tab-content">
       <div class="mundial-panel">
-
         <div class="mundial-switch">
-          <button class="mundial-btn active" data-video="mundial1">
-            DAZN LaLiga
-          </button>
-
-          <button class="mundial-btn" data-video="mundial2">
-            Movistar LaLiga
-          </button>
-          
-          <button class="mundial-btn" data-video="mundial3">
-            DAZN F1
-          </button>
-          
-          <button class="mundial-btn" data-video="mundial4">
-            Movistar Liga de Campeones
-          </button>
+          <button class="mundial-btn active" data-video="mundial1">DAZN LaLiga</button>
+          <button class="mundial-btn" data-video="mundial2">Movistar LaLiga</button>
+          <button class="mundial-btn" data-video="mundial3">DAZN F1</button>
+          <button class="mundial-btn" data-video="mundial4">Movistar Liga de Campeones</button>
         </div>
 
         <div class="mundial-video">
-
-          <iframe
-            id="mundial1"
-            class="active"
-            src="https://dlhd.pk/stream/stream-538.php"
-            allowfullscreen
-            title="Mundial — emisión 1">
-          </iframe>
-
-          <iframe
-            id="mundial2"
-            src="https://dlhd.pk/stream/stream-84.php"
-            allowfullscreen
-            title="Mundial — emisión 2">
-          </iframe>
-          
-          <iframe
-            id="mundial3"
-            src="https://dlhd.pk/stream/stream-537.php"
-            allowfullscreen
-            title="Mundial — emisión 3">
-          </iframe>
-          
-          <iframe
-            id="mundial4"
-            src="https://dlhd.pk/stream/stream-435.php"
-            allowfullscreen
-            title="Mundial — emisión 4">
-          </iframe>
-
+          <iframe id="mundial1" class="active" src="https://dlhd.pk/stream/stream-538.php" allowfullscreen title="Mundial — emisión 1"></iframe>
+          <iframe id="mundial2" src="https://dlhd.pk/stream/stream-84.php" allowfullscreen title="Mundial — emisión 2"></iframe>
+          <iframe id="mundial3" src="https://dlhd.pk/stream/stream-537.php" allowfullscreen title="Mundial — emisión 3"></iframe>
+          <iframe id="mundial4" src="https://dlhd.pk/stream/stream-435.php" allowfullscreen title="Mundial — emisión 4"></iframe>
         </div>
-
       </div>
     </section>
   </main>
-
 
   <button class="theme-toggle" id="themeToggle" title="Cambiar tema">
     <i class="fa-solid fa-moon"></i>
@@ -965,6 +829,7 @@
     </div>
   </div>
 
+  <!-- Reproductor Vidarium integrado -->
   <div class="modal" id="playerModal" aria-label="Reproductor de película">
     <div class="player-modal-box">
       <div class="modal-top">
@@ -995,10 +860,12 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
     const closeModal = document.getElementById('closeModal');
+
     const playerModal = document.getElementById('playerModal');
     const playerFrame = document.getElementById('moviePlayer');
     const playerTitle = document.getElementById('playerTitle');
     const closePlayer = document.getElementById('closePlayer');
+
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
 
@@ -1025,6 +892,7 @@
     const escapeHTML = (text = '') => String(text).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
     const yearOf = date => date ? date.split('-')[0] : 'Sin fecha';
 
+    // Abre el reproductor usando el ID TMDB de la película seleccionada.
     function openMoviePlayer(movieId, title = 'Reproductor') {
       if (!movieId) return;
       playerTitle.textContent = title;
@@ -1032,12 +900,12 @@
       playerModal.classList.add('active');
     }
 
+    // Detiene el vídeo al cerrar el reproductor.
     function closeMoviePlayer() {
       playerModal.classList.remove('active');
       playerFrame.src = 'about:blank';
     }
 
-    // Genera el nombre a guardar con el título oficial en inglés y el año.
     function toSaveTitle(title = '') {
       return String(title)
         .trim()
@@ -1050,7 +918,10 @@
       const year = releaseDate ? releaseDate.split('-')[0] : 'Sin fecha';
       return `${title} - (${year})`;
     }
-    const posterHTML = (path, title) => path ? `<img src="${IMG_342 + path}" alt="${escapeHTML(title)}" loading="lazy">` : `<div style="height:100%;display:grid;place-items:center;color:#a8b3cf;text-align:center;padding:20px"><i class="fa-solid fa-image" style="font-size:42px;margin-bottom:12px"></i><br>Sin póster</div>`;
+
+    const posterHTML = (path, title) => path
+      ? `<img src="${IMG_342 + path}" alt="${escapeHTML(title)}" loading="lazy">`
+      : `<div style="height:100%;display:grid;place-items:center;color:#a8b3cf;text-align:center;padding:20px"><i class="fa-solid fa-image" style="font-size:42px;margin-bottom:12px"></i><br>Sin póster</div>`;
 
     function setStatus(message = '', type = 'normal') {
       statusBox.className = type === 'error' ? 'status error' : 'status';
@@ -1151,6 +1022,7 @@
       document.querySelectorAll('.movie-card').forEach(card => {
         card.addEventListener('click', () => openDetails(card.dataset.id));
       });
+
       grid.querySelectorAll('.card-watch-button').forEach(button => {
         button.addEventListener('click', event => {
           event.stopPropagation();
@@ -1451,7 +1323,7 @@
             <button class="watch-link detail-watch-button" type="button" data-watch-id="${movie.id}" data-watch-title="${escapeHTML(movie.title || 'Película')}">
               <i class="fa-solid fa-play"></i> VER PELÍCULA
             </button>
-              <div class="detail-grid">
+            <div class="detail-grid">
               <div class="detail"><span>Título original</span><strong>${escapeHTML(movie.original_title || movie.title)}</strong></div>
               <div class="detail"><span>Nombre a guardar</span><strong>${escapeHTML(saveName)}<button class="copy" data-copy="${escapeHTML(saveName)}">Copiar</button></strong></div>
               <div class="detail"><span>Estreno</span><strong>${escapeHTML(movie.release_date || 'No disponible')}</strong></div>
@@ -1533,12 +1405,15 @@
     });
 
     closeModal.addEventListener('click', () => modal.classList.remove('active'));
-    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
 
     closePlayer.addEventListener('click', closeMoviePlayer);
     playerModal.addEventListener('click', e => {
       if (e.target === playerModal) closeMoviePlayer();
     });
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         modal.classList.remove('active');
@@ -1548,7 +1423,6 @@
 
     document.querySelectorAll('.mundial-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-
         document.querySelectorAll('.mundial-btn')
           .forEach(b => b.classList.remove('active'));
 
@@ -1560,12 +1434,9 @@
         document
           .getElementById(btn.dataset.video)
           .classList.add('active');
-
       });
     });
 
-
-    // Cambio de tema claro / oscuro
     const themeToggle = document.getElementById('themeToggle');
     const savedTheme = localStorage.getItem('moviepulse-theme');
 
@@ -1588,11 +1459,10 @@
         ? '<i class="fa-solid fa-sun"></i>'
         : '<i class="fa-solid fa-moon"></i>';
     });
-
-
   </script>
 </body>
 </html>
+
 
 
 
