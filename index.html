@@ -1,1471 +1,410 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviePulse · Buscador TMDB</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>CineScope — Buscador de películas</title>
   <style>
-    :root{
-      --bg:#e9ebee;
-      --surface:#f4f5f6;
-      --surface-soft:#e2e5e8;
-      --ink:#111827;
-      --muted:#5b6472;
-      --line:#cfd4da;
-      --accent:#5b5ce2;
-      --accent-2:#22a6b3;
-      --accent-soft:#ececff;
-      --gold:#d89219;
-      --danger:#c94b61;
-      --shadow:0 18px 50px rgba(0,0,0,.08);
-      --shadow-sm:0 8px 24px rgba(0,0,0,.06);
-      --radius:22px;
+    :root {
+      color-scheme: dark;
+      --bg: #090b12; --panel: #111522; --panel2: #171d2d;
+      --text: #f5f7fb; --muted: #9aa4b8; --line: rgba(255,255,255,.09);
+      --accent: #9b8cff; --accent2: #6d5dfc;
     }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(ellipse at 50% -20%, #28234d 0, transparent 48%), var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: auto; }
+    header { padding: 34px 0 25px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:-.04em; font-size:1.25rem; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 8px 28px #6d5dfc55; }
+    .brand-mark svg { width:21px; height:21px; }
+    .tag { color:var(--muted); font-size:.82rem; }
+    .hero { padding: 52px 0 32px; text-align:center; }
+    .eyebrow { color:#b7adff; text-transform:uppercase; letter-spacing:.18em; font-size:.72rem; font-weight:750; }
+    h1 { font-size:clamp(2.4rem,6vw,4.7rem); line-height:1.02; letter-spacing:-.065em; margin:16px 0; }
+    h1 span { color:#a99cff; }
+    .intro { color:var(--muted); max-width:540px; margin:0 auto 28px; line-height:1.65; }
+    .search-wrap { max-width:700px; margin:auto; position:relative; }
+    .search-box { display:flex; align-items:center; gap:12px; padding:8px 9px 8px 18px; border:1px solid rgba(185,174,255,.24); background:rgba(17,21,34,.9); border-radius:18px; box-shadow:0 16px 55px #0006, 0 0 0 5px #9b8cff0b; }
+    .search-box svg { flex:0 0 auto; color:#a99cff; width:21px; }
+    input { min-width:0; flex:1; color:var(--text); background:transparent; border:0; outline:0; padding:12px 0; font-size:1rem; }
+    input::placeholder { color:#727d93; }
+    .search-box button,.load-more { border:0; border-radius:12px; padding:13px 19px; color:white; font-weight:700; cursor:pointer; background:linear-gradient(135deg,var(--accent),var(--accent2)); transition:transform .18s,filter .18s; }
+    button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline:2px solid #c1b8ff; outline-offset:3px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:40px 0 18px; }
+    h2 { margin:0; font-size:1.18rem; letter-spacing:-.025em; }
+    #result-count { color:var(--muted); font-size:.85rem; }
+    .grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:22px 17px; }
+    .movie { min-width:0; cursor:pointer; border:0; padding:0; text-align:left; color:inherit; background:none; border-radius:14px; }
+    .poster-wrap { position:relative; overflow:hidden; aspect-ratio:2/3; border-radius:14px; background:linear-gradient(135deg,#20283b,#111522); border:1px solid var(--line); }
+    .poster { width:100%; height:100%; display:block; object-fit:cover; transition:transform .35s, opacity .2s; }
+    .movie:hover .poster { transform:scale(1.055); }
+    .poster-placeholder { position:absolute; inset:0; display:grid; place-items:center; color:#717c94; font-size:2rem; }
+    .rating { position:absolute; top:9px; left:9px; padding:6px 8px; border-radius:8px; background:#090b12d9; backdrop-filter:blur(8px); font-size:.75rem; font-weight:750; }
+    .movie-title { display:block; font-size:.91rem; line-height:1.35; font-weight:700; margin:11px 1px 4px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    .movie-year { color:var(--muted); font-size:.8rem; margin-left:1px; }
+    .state { text-align:center; padding:55px 20px; color:var(--muted); }
+    .state strong { display:block; color:var(--text); font-size:1.05rem; margin-bottom:7px; }
+    .spinner { width:28px; height:28px; border:3px solid #ffffff22; border-top-color:#a99cff; border-radius:50%; margin:0 auto 14px; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .more-row { display:flex; justify-content:center; padding:35px 0 65px; }
+    .load-more { background:var(--panel2); border:1px solid var(--line); }
+    footer { border-top:1px solid var(--line); padding:22px 0 30px; text-align:center; color:#778198; font-size:.78rem; }
+    .modal { position:fixed; z-index:10; inset:0; display:none; align-items:center; justify-content:center; padding:22px; background:#03040adf; backdrop-filter:blur(12px); }
+    .modal.open { display:flex; }
+    .player { width:min(1050px,100%); background:#0d111c; border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 25px 100px #000b; }
+    .player-head { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px 18px; }
+    .player-title { min-width:0; font-weight:750; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .close { width:36px; height:36px; border:1px solid var(--line); border-radius:10px; color:white; background:#ffffff0b; cursor:pointer; font-size:1.2rem; }
+    .frame-wrap { aspect-ratio:16/9; background:#000; }
+    iframe { display:block; width:100%; height:100%; border:0; }
+    .player-note { padding:10px 17px 14px; color:var(--muted); font-size:.76rem; }
 
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
-    body{
-      min-height:100vh;
-      font-family:'Outfit',system-ui,sans-serif;
-      color:var(--ink);
-      background:
-        radial-gradient(circle at 8% 0%,rgba(91,92,226,.11),transparent 28%),
-        radial-gradient(circle at 100% 18%,rgba(34,166,179,.10),transparent 25%),
-        var(--bg);
-      overflow-x:hidden;
-    }
-    button,input{font:inherit}
-    button{cursor:pointer}
-    .shell{width:min(1280px,94vw);margin:auto;padding:26px 0 60px}
+    .details-panel { width:min(820px,100%); }
+    .details-content { display:grid; grid-template-columns: minmax(150px, 250px) 1fr; gap:26px; padding:8px 24px 25px; }
+    .details-poster { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:13px; background:var(--panel2); }
+    .details-copy { min-width:0; }
+    .details-meta { color:#b7adff; font-size:.82rem; font-weight:700; margin:4px 0 8px; }
+    .details-copy h2 { font-size:clamp(1.45rem,3vw,2rem); margin:0 0 12px; }
+    .details-overview { color:var(--muted); font-size:.9rem; line-height:1.6; margin:0 0 20px; }
+    .detail-line { display:grid; grid-template-columns:90px 1fr; gap:10px; padding:11px 0; border-top:1px solid var(--line); font-size:.84rem; }
+    .detail-line span { color:var(--muted); }
+    .detail-line strong { font-weight:650; line-height:1.45; }
+    .watch-button { width:100%; margin-top:20px; padding:14px 18px; border:0; border-radius:12px; color:white; background:linear-gradient(135deg,var(--accent),var(--accent2)); font-weight:800; cursor:pointer; }
 
-    .hero{
-      display:grid;
-      grid-template-columns:minmax(0,1.5fr) minmax(290px,.7fr);
-      gap:18px;
-      margin-bottom:20px;
+    @media(max-width:900px) { .grid{grid-template-columns:repeat(4,minmax(0,1fr));} }
+    @media(max-width:650px) {
+      .shell{width:min(100% - 28px,1180px)} header{padding:22px 0 10px}.tag{display:none}
+      .hero{padding:43px 0 22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px}
+      .search-box{gap:9px;padding-left:13px}.search-box button{padding:12px 14px}
+      .section-head{margin-top:30px}.modal{padding:10px}.player{border-radius:14px}
+      .frame-wrap{aspect-ratio:16/10}
+      .details-content{grid-template-columns:105px 1fr;gap:15px;padding:5px 15px 18px}
+      .detail-line{grid-template-columns:75px 1fr;font-size:.78rem}
+      .details-overview{font-size:.82rem;max-height:125px;overflow:auto}
     }
-    .hero-main,.hero-side{
-      background:var(--surface);
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-    }
-    .hero-main{
-      min-height:330px;
-      padding:38px 42px;
-      display:flex;
-      flex-direction:column;
-      justify-content:space-between;
-      position:relative;
-      overflow:hidden;
-    }
-    .hero-main::after{
-      content:"";
-      position:absolute;
-      width:280px;height:280px;
-      right:-120px;bottom:-160px;
-      border-radius:50%;
-      background:linear-gradient(135deg,var(--accent),var(--accent-2));
-      opacity:.12;
-    }
-    .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px;position:relative;z-index:1}
-    .logo{
-      width:48px;height:48px;border-radius:15px;
-      display:grid;place-items:center;
-      color:#fff;
-      background:linear-gradient(135deg,var(--accent),var(--accent-2));
-      box-shadow:0 10px 25px rgba(91,92,226,.25);
-    }
-    .brand strong{display:block;font-size:1rem;letter-spacing:.08em;text-transform:uppercase}
-    .brand span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
-    h1{
-      max-width:760px;
-      font-size:clamp(2.8rem,6vw,5.8rem);
-      line-height:.9;
-      letter-spacing:-.075em;
-      position:relative;z-index:1;
-    }
-    .gradient-text{color:var(--accent);background:none}
-    .hero-copy{
-      max-width:690px;
-      margin-top:20px;
-      color:var(--muted);
-      font-size:1rem;
-      line-height:1.7;
-      position:relative;z-index:1;
-    }
-    .hero-badges{display:flex;gap:9px;flex-wrap:wrap;margin-top:28px;position:relative;z-index:1}
-    .badge{
-      padding:9px 12px;
-      border-radius:999px;
-      background:var(--surface-soft);
-      border:1px solid var(--line);
-      color:#39465a;
-      font-size:.82rem;
-      font-weight:800;
-    }
-    .badge i{color:var(--accent);margin-right:6px}
-    .hero-side{
-      padding:16px;
-      display:flex;
-      flex-direction:column;
-      gap:12px;
-      background:#182237;
-      color:#fff;
-      overflow:hidden;
-      position:relative;
-    }
-    .spotlight{
-      flex:1;
-      min-height:240px;
-      border-radius:17px;
-      padding:24px;
-      display:flex;
-      flex-direction:column;
-      justify-content:flex-end;
-      position:relative;
-      overflow:hidden;
-      background:
-        linear-gradient(180deg,rgba(16,25,43,.05),rgba(16,25,43,.92)),
-        url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80') center/cover;
-    }
-    .spotlight h2{font-size:1.65rem;letter-spacing:-.04em}
-    .spotlight p{margin-top:7px;color:#cbd4e3;line-height:1.5;font-size:.9rem}
-    .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .stat{
-      padding:12px 8px;
-      text-align:center;
-      border-radius:14px;
-      background:rgba(255,255,255,.07);
-      border:1px solid rgba(255,255,255,.1);
-    }
-    .stat strong{display:block;font-size:1.05rem;color:#fff}
-    .stat span{display:block;margin-top:3px;font-size:.7rem;color:#9eabc0;text-transform:uppercase;font-weight:800}
-
-    .tabs{
-      display:flex;
-      align-items:center;
-      gap:6px;
-      padding:5px;
-      width:max-content;
-      max-width:100%;
-      margin:0 0 16px;
-      background:#e7ecf3;
-      border:1px solid #d8e0ea;
-      border-radius:14px;
-    }
-    .tab-btn{
-      padding:11px 17px;
-      border:0;
-      border-radius:10px;
-      color:#5d6a7e;
-      background:transparent;
-      font-weight:900;
-      transition:.2s ease;
-    }
-    .tab-btn.active{
-      color:#fff;
-      background:var(--ink);
-      box-shadow:var(--shadow-sm);
-    }
-    .tab-btn:hover{transform:none;color:var(--ink)}
-    .tab-btn.active:hover{color:#fff}
-    .tab-content{display:none}
-    .tab-content.active{display:block}
-
-    .search-zone{
-      position:sticky;
-      top:12px;
-      z-index:300;
-      margin-bottom:18px;
-      padding:12px;
-      background:rgba(255,255,255,.94);
-      border:1px solid var(--line);
-      border-radius:18px;
-      box-shadow:0 12px 36px rgba(26,39,61,.10);
-      backdrop-filter:blur(14px);
-    }
-    .search-box{
-      display:grid;
-      grid-template-columns:auto 1fr auto;
-      align-items:center;
-      gap:12px;
-      padding:5px 6px 5px 16px;
-      background:#f2f5f9;
-      border:1px solid var(--line);
-      border-radius:14px;
-    }
-    .search-icon{color:var(--accent);font-size:1.15rem}
-    input{
-      width:100%;
-      border:0;outline:0;
-      background:transparent;
-      color:var(--ink);
-      font-weight:700;
-      padding:12px 0;
-    }
-    input::placeholder{color:#8b96a8;font-weight:500}
-    .search-btn{
-      padding:13px 20px;
-      border:0;
-      border-radius:11px;
-      color:#fff;
-      background:var(--accent);
-      box-shadow:0 8px 18px rgba(91,92,226,.22);
-      font-weight:900;
-      transition:.2s ease;
-    }
-    .search-btn:hover{background:#4e4fd1;transform:translateY(-1px)}
-    .search-dropdowns{
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:9px;
-      margin-top:9px;
-      position:relative;
-      z-index:500;
-    }
-    .selector-box{
-      position:relative;
-      padding:9px;
-      background:#f7f9fc;
-      border:1px solid var(--line);
-      border-radius:13px;
-    }
-    .selector-box:focus-within{z-index:900;border-color:#bfc2f4}
-    .selector-box label{
-      display:flex;align-items:center;gap:7px;
-      margin-bottom:5px;
-      color:#5c687b;
-      font-size:.72rem;
-      font-weight:900;
-      text-transform:uppercase;
-      letter-spacing:.04em;
-    }
-    .selector-box label i{color:var(--accent)}
-    .selector-input-wrap{
-      display:grid;
-      grid-template-columns:auto 1fr;
-      gap:8px;
-      align-items:center;
-      padding:0 9px;
-      background:#fff;
-      border:1px solid var(--line);
-      border-radius:10px;
-    }
-    .selector-input-wrap i{color:#8792a4;font-size:.75rem}
-    .selector-input-wrap input{font-size:.9rem;padding:9px 0}
-    .dropdown-menu{
-      position:absolute;
-      left:0;right:0;top:calc(100% + 6px);
-      z-index:9999;
-      display:none;
-      max-height:340px;
-      overflow:auto;
-      padding:6px;
-      border:1px solid var(--line);
-      border-radius:14px;
-      background:#fff;
-      box-shadow:0 20px 45px rgba(20,31,50,.16);
-    }
-    .dropdown-menu.active{display:block}
-    .dropdown-item{
-      width:100%;
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      padding:10px;
-      border:0;
-      border-radius:9px;
-      background:transparent;
-      color:var(--ink);
-      text-align:left;
-    }
-    .dropdown-item:hover{background:var(--surface-soft);transform:none}
-    .dropdown-item strong{display:block;font-size:.9rem}
-    .dropdown-item small{display:block;margin-top:3px;color:var(--muted);font-size:.73rem}
-    .dropdown-item i{color:var(--accent)}
-    .dropdown-empty{padding:15px;text-align:center;color:var(--muted);font-weight:800}
-
-    .status{min-height:36px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:8px;color:var(--muted);font-weight:700}
-    .status .pill{
-      display:inline-flex;gap:8px;align-items:center;
-      padding:8px 13px;
-      border-radius:999px;
-      background:#fff;
-      border:1px solid var(--line);
-    }
-    .status.error .pill{color:var(--danger);background:#fff3f5;border-color:#f1c5ce}
-    .results-panel{
-      padding:26px !important;
-      background:var(--surface);
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-    }
-    .results-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 20px}
-    .results-head h2{font-size:2rem;letter-spacing:-.05em}
-    .results-head p{margin-top:4px;color:var(--muted);font-weight:600}
-    .movies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
-    .movie-card{
-      background:#fff;
-      border:1px solid var(--line);
-      border-radius:17px;
-      overflow:hidden;
-      position:relative;
-      cursor:pointer;
-      box-shadow:var(--shadow-sm);
-      transition:.22s ease;
-      animation:cardIn .35s ease both;
-    }
-    @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-    .movie-card:hover{
-      transform:translateY(-5px);
-      border-color:#b9bbed;
-      box-shadow:0 18px 38px rgba(26,39,61,.14);
-    }
-    .poster{height:300px;background:#e9edf3;position:relative;overflow:hidden}
-    .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:.35s ease}
-    .movie-card:hover .poster img{transform:scale(1.035)}
-    .poster::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65))}
-    .rating{
-      position:absolute;top:10px;right:10px;z-index:2;
-      padding:6px 9px;
-      border-radius:999px;
-      color:#fff;
-      background:rgba(21,32,51,.88);
-      font-weight:900;
-      font-size:.82rem;
-    }
-    .rating i{color:#f0b23c}
-    .card-info{padding:14px;min-height:155px;display:flex;flex-direction:column;gap:8px}
-    .movie-title{font-size:1.05rem;line-height:1.15;font-weight:900;letter-spacing:-.025em}
-    .meta{display:flex;gap:6px;flex-wrap:wrap}
-    .chip{
-      padding:5px 8px;
-      border-radius:999px;
-      background:#f0f3f7;
-      border:1px solid #e1e6ed;
-      color:#6b778a;
-      font-size:.73rem;
-      font-weight:800;
-    }
-    .ids{margin-top:auto;display:grid;gap:5px;font-family:ui-monospace,monospace;font-size:.7rem;color:#526076}
-    .id-line{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;background:#f5f7fa;border-radius:8px}
-    .watch-link{
-      display:inline-flex;align-items:center;justify-content:center;gap:7px;
-      width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;
-      background:var(--accent);color:#fff;text-decoration:none;
-      font-size:.82rem;font-weight:900;transition:.2s ease;
-      box-shadow:0 7px 16px rgba(91,92,226,.18);
-    }
-    .watch-link:hover{background:#4e4fd1;transform:translateY(-1px)}
-
-    .empty,.loading-card{
-      grid-column:1/-1;
-      padding:60px 24px;
-      text-align:center;
-      border:1px dashed #cbd5e2;
-      border-radius:18px;
-      background:#f8fafc;
-      color:var(--muted);
-    }
-    .empty i,.loading-card i{font-size:2.1rem;margin-bottom:12px;color:var(--accent)}
-    .empty h3,.loading-card h3{color:var(--ink);margin-bottom:5px}
-
-    .modal{
-      position:fixed;inset:0;
-      display:none;align-items:center;justify-content:center;
-      padding:18px;
-      background:rgba(15,24,39,.58);
-      backdrop-filter:blur(10px);
-      z-index:10000;
-    }
-    .modal.active{display:flex;animation:fadeIn .18s ease both}
-
-    /* Reproductor integrado Vidarium */
-    .player-modal-box{
-      width:min(1200px,96vw);
-      background:#080808;
-      border:1px solid #303030;
-      border-radius:18px;
-      overflow:hidden;
-      box-shadow:0 30px 90px rgba(0,0,0,.4);
-    }
-    .player-frame-wrap{
-      width:100%;
-      aspect-ratio:16/9;
-      background:#000;
-    }
-    .player-frame-wrap iframe{
-      display:block;
-      width:100%;
-      height:100%;
-      border:0;
-    }
-
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    .modal-box{
-      width:min(920px,96vw);
-      max-height:92vh;
-      overflow:auto;
-      border-radius:22px;
-      background:#fff;
-      border:1px solid #dbe3ec;
-      box-shadow:0 30px 90px rgba(0,0,0,.3);
-      animation:pop .22s ease both;
-    }
-    @keyframes pop{from{opacity:0;transform:scale(.97) translateY(12px)}to{opacity:1;transform:none}}
-    .modal-top{
-      display:flex;justify-content:space-between;align-items:center;
-      padding:17px 20px;
-      border-bottom:1px solid var(--line);
-      position:sticky;top:0;
-      background:rgba(255,255,255,.94);
-      backdrop-filter:blur(12px);
-      z-index:2;
-    }
-    .modal-top h3{font-size:1.2rem;letter-spacing:-.03em}
-    .close{
-      width:40px;height:40px;
-      border:1px solid var(--line);
-      border-radius:10px;
-      background:#f2f5f8;
-      color:#536074;
-      transition:.2s;
-    }
-    .close:hover{background:#feecef;color:var(--danger);transform:none}
-    .modal-body{padding:22px;display:grid;grid-template-columns:220px 1fr;gap:22px}
-    .modal-poster{border-radius:17px;overflow:hidden;background:#edf1f5;min-height:330px;border:1px solid var(--line)}
-    .modal-poster img{width:100%;height:100%;object-fit:cover;display:block}
-    .details{display:flex;flex-direction:column;gap:12px}
-    .overview{
-      line-height:1.7;
-      color:#566276;
-      background:#f6f8fb;
-      border:1px solid var(--line);
-      border-radius:15px;
-      padding:15px;
-    }
-    .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-    .detail{
-      background:#fff;
-      border:1px solid var(--line);
-      border-radius:13px;
-      padding:12px;
-    }
-    .detail span{display:block;color:#8490a2;font-size:.7rem;font-weight:900;text-transform:uppercase;margin-bottom:5px}
-    .detail strong{word-break:break-word}
-    .copy{
-      margin-left:7px;
-      padding:5px 7px;
-      border:0;
-      border-radius:7px;
-      background:var(--accent-soft);
-      color:var(--accent);
-      font-size:.68rem;
-      font-weight:900;
-    }
-    .people{display:flex;flex-wrap:wrap;gap:6px}
-    .person{
-      padding:7px 9px;
-      border:1px solid #d6def0;
-      border-radius:999px;
-      background:#f3f5fb;
-      color:#4f5b72;
-      font-size:.78rem;
-      font-weight:800;
-    }
-    .person.is-clickable:hover{
-      background:var(--accent-soft);
-      border-color:#c7c8f3;
-      transform:none;
-    }
-
-    .mundial-panel{
-      height:78vh;
-      min-height:520px;
-      overflow:hidden;
-      background:#111827;
-      border:1px solid #1e293b;
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      padding:14px;
-    }
-    .mundial-switch{
-      display:flex;
-      gap:8px;
-      margin-bottom:12px;
-      justify-content:center;
-    }
-    .mundial-switch button{
-      padding:10px 18px;
-      border:0;
-      border-radius:12px;
-      background:#263247;
-      color:#fff;
-      font-weight:900;
-      transition:.2s;
-    }
-    .mundial-switch button.active{background:var(--accent)}
-    .mundial-video{width:100%;height:calc(100% - 55px)}
-    .mundial-video iframe{
-      width:100%;
-      height:100%;
-      border:0;
-      display:none;
-      background:#000;
-      border-radius:14px;
-    }
-    .mundial-video iframe.active{display:block}
-
-    @media(max-width:900px){
-      .hero{grid-template-columns:1fr}
-      .hero-main{min-height:auto;padding:30px}
-      .search-box{grid-template-columns:auto 1fr}
-      .search-btn{grid-column:1/-1;width:100%}
-      .modal-body{grid-template-columns:1fr}
-      .modal-poster{max-width:260px;margin:auto}
-      .detail-grid{grid-template-columns:1fr}
-      .results-head{display:block}
-      .search-dropdowns{grid-template-columns:1fr}
-    }
-    @media(max-width:560px){
-      .shell{width:94vw;padding-top:15px}
-      h1{font-size:2.8rem}
-      .hero-main{padding:25px}
-      .tabs{width:100%}
-      .tab-btn{flex:1}
-      .results-panel{padding:17px !important}
-      .movies-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      .poster{height:260px}
-      .card-info{padding:11px}
-      .movie-title{font-size:.92rem}
-      .modal{padding:10px}
-      .modal-body{padding:15px}
-    }
-    @media(max-width:390px){
-      .movies-grid{grid-template-columns:1fr}
-      .poster{height:400px}
-    }
-
-    body.dark-mode{
-      --bg:#080808;
-      --surface:#111111;
-      --surface-soft:#1c1c1c;
-      --ink:#e6e6e6;
-      --muted:#a3a3a3;
-      --line:#303030;
-      --accent-soft:#252525;
-    }
-
-    body.dark-mode .hero-main,
-    body.dark-mode .results-panel,
-    body.dark-mode .modal-box{
-      background:#111111;
-      color:#e6e6e6;
-    }
-    body.dark-mode .movie-card,
-    body.dark-mode .detail,
-    body.dark-mode .selector-box,
-    body.dark-mode .search-zone{
-      background:#172033;
-      border-color:#334155;
-      color:#e6e6e6;
-    }
-    body.dark-mode .tab-btn{color:#c7c7c7}
-    body.dark-mode .tab-btn.active{background:#f8fafc;color:#111827}
-    body.dark-mode input{color:#e6e6e6}
-
-    .theme-toggle{
-      position:fixed;
-      right:22px;
-      bottom:22px;
-      z-index:20000;
-      width:48px;
-      height:48px;
-      border-radius:50%;
-      border:0;
-      background:var(--ink);
-      color:var(--bg);
-      box-shadow:var(--shadow);
-      font-size:1.2rem;
-    }
-
-    body.dark-mode .hero-side,
-    body.dark-mode .spotlight,
-    body.dark-mode .search-box,
-    body.dark-mode .selector-input-wrap,
-    body.dark-mode .dropdown-menu,
-    body.dark-mode .overview,
-    body.dark-mode .id-line,
-    body.dark-mode .chip,
-    body.dark-mode .person,
-    body.dark-mode .empty,
-    body.dark-mode .loading-card{
-      background:#0d0d0d;
-      color:#d8d8d8;
-      border-color:#334155;
-    }
-    body.dark-mode .hero-main h1,
-    body.dark-mode h1,
-    body.dark-mode h2,
-    body.dark-mode h3,
-    body.dark-mode strong{color:#e6e6e6}
-    body.dark-mode p,
-    body.dark-mode .hero-copy,
-    body.dark-mode .results-head p,
-    body.dark-mode .overview,
-    body.dark-mode .detail span,
-    body.dark-mode .dropdown-item small{color:#94a3b8}
-    body.dark-mode .search-zone{
-      background:rgba(15,23,42,.95);
-      border-color:#334155;
-    }
-    body.dark-mode .search-box input,
-    body.dark-mode .selector-input-wrap input{
-      background:transparent;
-      color:#e6e6e6;
-    }
-    body.dark-mode input::placeholder{color:#64748b}
-    body.dark-mode .dropdown-item{color:#e6e6e6}
-    body.dark-mode .dropdown-item:hover{background:#1e293b}
-    body.dark-mode .movie-card{background:#111827;border-color:#334155}
-    body.dark-mode .card-info{background:#111827}
-    body.dark-mode .detail{background:#0d0d0d;border-color:#334155}
-    body.dark-mode .modal-top{
-      background:rgba(15,23,42,.95);
-      border-color:#334155;
-    }
-    body.dark-mode .close{
-      background:#1e293b;
-      color:#d8d8d8;
-      border-color:#475569;
-    }
-    body.dark-mode .tabs{background:#1e293b;border-color:#334155}
-    body.dark-mode .tab-btn{color:#c7c7c7}
-    body.dark-mode .stat{background:rgba(255,255,255,.05);border-color:#334155}
-    body.dark-mode .copy{background:#312e81;color:#c7d2fe}
-
-    :root{
-      --bg:#f1f1f1;
-      --surface:#f4f5f6;
-      --surface-soft:#e7e7e7;
-      --ink:#111111;
-      --muted:#555555;
-      --line:#cfcfcf;
-      --accent:#111111;
-      --accent-2:#444444;
-      --accent-soft:#e5e5e5;
-      --gold:#111111;
-      --danger:#8b0000;
-      --shadow:0 18px 50px rgba(0,0,0,.10);
-      --shadow-sm:0 8px 24px rgba(0,0,0,.08);
-    }
-    body{color:var(--ink);background:var(--bg)}
-    body.dark-mode{
-      --bg:#000000;
-      --surface:#080808;
-      --surface-soft:#121212;
-      --ink:#ffffff;
-      --muted:#bdbdbd;
-      --line:#2b2b2b;
-      --accent:#ffffff;
-      --accent-2:#bdbdbd;
-      --accent-soft:#1c1c1c;
-      --gold:#ffffff;
-      --danger:#ff7777;
-      --shadow:0 18px 50px rgba(0,0,0,.65);
-      --shadow-sm:0 8px 24px rgba(0,0,0,.45);
-    }
-    body.dark-mode .hero-side,
-    body.dark-mode .spotlight,
-    body.dark-mode .search-box,
-    body.dark-mode .selector-input-wrap,
-    body.dark-mode .dropdown-menu,
-    body.dark-mode .overview,
-    body.dark-mode .id-line,
-    body.dark-mode .chip,
-    body.dark-mode .person,
-    body.dark-mode .empty,
-    body.dark-mode .loading-card{
-      background:#000000;
-      color:#ffffff;
-      border-color:#2b2b2b;
-    }
-    body.dark-mode h1,
-    body.dark-mode h2,
-    body.dark-mode h3,
-    body.dark-mode strong{color:#ffffff}
-    body.dark-mode .tab-btn.active{background:#ffffff;color:#000000}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <section class="hero">
-      <div class="hero-main">
-        <div>
-          <div class="brand">
-            <div class="logo"><i class="fa-solid fa-play"></i></div>
-            <div><strong>MoviePulse</strong><span>Buscador avanzado con TMDB</span></div>
-          </div>
-          <h1>Encuentra cualquier <span class="gradient-text">película</span> al instante.</h1>
-          <p class="hero-copy">Busca por título y descubre póster, puntuación, fecha, sinopsis, TMDB ID, IMDB ID, director y reparto principal con una interfaz dinámica y moderna.</p>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v4m5-4v4m5-4v4M7 16h.01M12 16h.01M17 16h.01"/></svg>
         </div>
-        <div class="hero-badges">
-          <div class="badge"><i class="fa-solid fa-bolt"></i> Búsqueda real</div>
-          <div class="badge"><i class="fa-solid fa-id-card"></i> IDs copiables</div>
-          <div class="badge"><i class="fa-solid fa-film"></i> Ficha completa</div>
-        </div>
+        CineScope
       </div>
+      <div class="tag">Tu próxima película empieza aquí</div>
+    </header>
 
-      <aside class="hero-side">
-        <div class="spotlight">
-          <h2>Tu radar de cine</h2>
-          <p>Escribe una película y pulsa Explorar para abrir el catálogo.</p>
-        </div>
-        <div class="mini-stats">
-          <div class="stat"><strong>TMDB</strong><span>Datos</span></div>
-          <div class="stat"><strong>IMDB</strong><span>ID</span></div>
-          <div class="stat"><strong>ES</strong><span>Idioma</span></div>
-        </div>
-      </aside>
-    </section>
-
-    <nav class="tabs" aria-label="Pestañas principales">
-      <button class="tab-btn active" type="button" data-tab="moviesTab"><i class="fa-solid fa-film"></i> Películas</button>
-      <button class="tab-btn" type="button" data-tab="mundialTab"><i class="fa-solid fa-trophy"></i> Fútbol</button>
-    </nav>
-
-    <section id="moviesTab" class="tab-content active">
-      <section class="search-zone">
-        <form class="search-box" id="searchForm">
-          <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input id="searchInput" type="search" placeholder="Escribe el nombre de una película..." autocomplete="off" />
-          <button class="search-btn" type="submit"><i class="fa-solid fa-compass"></i> Explorar</button>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Explora · Descubre · Disfruta</div>
+        <h1>Encuentra tu próxima<br><span>gran película.</span></h1>
+        <p class="intro">Busca entre miles de películas. Encuentra algo que te apetezca y abre su reproductor en un clic.</p>
+        <form class="search-wrap" id="search-form">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="query" type="search" placeholder="Busca por título de película..." autocomplete="off" aria-label="Buscar películas">
+            <button type="submit" id="search-button">Buscar</button>
+          </div>
         </form>
-
-        <div class="search-dropdowns" aria-label="Búsquedas desplegables">
-          <div class="selector-box">
-            <label for="movieSuggestInput"><i class="fa-solid fa-film"></i> Películas</label>
-            <div class="selector-input-wrap">
-              <i class="fa-solid fa-chevron-down"></i>
-              <input id="movieSuggestInput" type="search" placeholder="Buscar nombre de película..." autocomplete="off" />
-            </div>
-            <div id="movieDropdown" class="dropdown-menu"></div>
-          </div>
-
-          <div class="selector-box">
-            <label for="actorSuggestInput"><i class="fa-solid fa-user"></i> Actores</label>
-            <div class="selector-input-wrap">
-              <i class="fa-solid fa-chevron-down"></i>
-              <input id="actorSuggestInput" type="search" placeholder="Buscar nombre de actor..." autocomplete="off" />
-            </div>
-            <div id="actorDropdown" class="dropdown-menu"></div>
-          </div>
-
-          <div class="selector-box">
-            <label for="directorSuggestInput"><i class="fa-solid fa-video"></i> Directores</label>
-            <div class="selector-input-wrap">
-              <i class="fa-solid fa-chevron-down"></i>
-              <input id="directorSuggestInput" type="search" placeholder="Buscar nombre de director..." autocomplete="off" />
-            </div>
-            <div id="directorDropdown" class="dropdown-menu"></div>
-          </div>
-        </div>
       </section>
 
-      <div id="status" class="status"></div>
-
-      <section class="results-panel" style="padding:24px;">
-        <div class="results-head">
-          <div>
-            <h2>Resultados</h2>
-            <p id="resultsSubtitle">Tus películas aparecerán aquí.</p>
-          </div>
+      <section aria-live="polite">
+        <div class="section-head">
+          <h2 id="section-title">Películas populares</h2>
+          <span id="result-count"></span>
         </div>
-        <div id="moviesGrid" class="movies-grid">
-          <div class="empty">
-            <i class="fa-solid fa-ticket"></i>
-            <h3>Busca una película para empezar</h3>
-            <p>No hay resultados de prueba: solo aparecerá lo que tú busques.</p>
-          </div>
-        </div>
+        <div id="results" class="grid"></div>
+        <div id="state" class="state" hidden></div>
+        <div class="more-row" id="more-row" hidden><button class="load-more" id="load-more">Cargar más</button></div>
       </section>
-    </section>
+    </main>
+    <footer>Información y pósteres proporcionados por TMDB. CineScope es un proyecto independiente.</footer>
+  </div>
 
-    <section id="mundialTab" class="tab-content">
-      <div class="mundial-panel">
-        <div class="mundial-switch">
-          <button class="mundial-btn active" data-video="mundial1">DAZN LaLiga</button>
-          <button class="mundial-btn" data-video="mundial2">Movistar LaLiga</button>
-          <button class="mundial-btn" data-video="mundial3">DAZN F1</button>
-          <button class="mundial-btn" data-video="mundial4">Movistar Liga de Campeones</button>
-        </div>
-
-        <div class="mundial-video">
-          <iframe id="mundial1" class="active" src="https://dlhd.pk/stream/stream-538.php" allowfullscreen title="Mundial — emisión 1"></iframe>
-          <iframe id="mundial2" src="https://dlhd.pk/stream/stream-84.php" allowfullscreen title="Mundial — emisión 2"></iframe>
-          <iframe id="mundial3" src="https://dlhd.pk/stream/stream-537.php" allowfullscreen title="Mundial — emisión 3"></iframe>
-          <iframe id="mundial4" src="https://dlhd.pk/stream/stream-435.php" allowfullscreen title="Mundial — emisión 4"></iframe>
+  <div class="modal" id="details-modal" role="dialog" aria-modal="true" aria-label="Información de la película">
+    <div class="player details-panel">
+      <div class="player-head">
+        <div class="player-title" id="details-heading">Información de la película</div>
+        <button class="close" id="close-details" aria-label="Cerrar información">×</button>
+      </div>
+      <div class="details-content">
+        <img id="details-poster" class="details-poster" alt="">
+        <div class="details-copy">
+          <div class="details-meta" id="details-year"></div>
+          <h2 id="details-title"></h2>
+          <p class="details-overview" id="details-overview"></p>
+          <div class="detail-line"><span>Director</span><strong id="details-director">Consultando…</strong></div>
+          <div class="detail-line"><span>Reparto</span><strong id="details-cast">Consultando…</strong></div>
+          <button class="watch-button" id="watch-movie">▶ Ver película</button>
         </div>
       </div>
-    </section>
-  </main>
-
-  <button class="theme-toggle" id="themeToggle" title="Cambiar tema">
-    <i class="fa-solid fa-moon"></i>
-  </button>
-
-  <div class="modal" id="modal">
-    <div class="modal-box">
-      <div class="modal-top">
-        <h3 id="modalTitle">Ficha de película</h3>
-        <button class="close" id="closeModal" type="button"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
-  <!-- Reproductor Vidarium integrado -->
-  <div class="modal" id="playerModal" aria-label="Reproductor de película">
-    <div class="player-modal-box">
-      <div class="modal-top">
-        <h3 id="playerTitle">Reproductor</h3>
-        <button class="close" id="closePlayer" type="button" aria-label="Cerrar reproductor">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+  <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Reproductor de película">
+    <div class="player">
+      <div class="player-head">
+        <div class="player-title" id="player-title">Reproduciendo</div>
+        <button class="close" id="close-player" aria-label="Cerrar reproductor">×</button>
       </div>
-      <div class="player-frame-wrap">
-        <iframe id="moviePlayer" src="about:blank" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
-          referrerpolicy="no-referrer" title="Reproductor de película"></iframe>
-      </div>
+      <div class="frame-wrap"><iframe id="player-frame" title="Reproductor de película" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
+      <div class="player-note">El reproductor se carga desde un servicio externo.</div>
     </div>
   </div>
 
   <script>
-    const TMDB_API_KEY = 'b60c8fb1893bba0f1380297e7a40257e';
-    const BASE_URL = 'https://api.themoviedb.org/3';
-    const IMG_342 = 'https://image.tmdb.org/t/p/w342';
-    const IMG_500 = 'https://image.tmdb.org/t/p/w500';
+    // Esta clave se envía desde el navegador y será visible para cualquier visitante.
+    const TMDB_API_KEY = "b60c8fb1893bba0f1380297e7a40257e";
+    const API_BASE = "https://api.themoviedb.org/3";
+    const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 
-    const form = document.getElementById('searchForm');
-    const input = document.getElementById('searchInput');
-    const grid = document.getElementById('moviesGrid');
-    const statusBox = document.getElementById('status');
-    const subtitle = document.getElementById('resultsSubtitle');
-    const modal = document.getElementById('modal');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalBody = document.getElementById('modalBody');
-    const closeModal = document.getElementById('closeModal');
+    const form = document.getElementById("search-form");
+    const queryInput = document.getElementById("query");
+    const resultsEl = document.getElementById("results");
+    const stateEl = document.getElementById("state");
+    const countEl = document.getElementById("result-count");
+    const titleEl = document.getElementById("section-title");
+    const moreRow = document.getElementById("more-row");
+    const moreButton = document.getElementById("load-more");
+    const detailsModal = document.getElementById("details-modal");
+    const playerModal = document.getElementById("player-modal");
+    const frame = document.getElementById("player-frame");
+    const playerTitle = document.getElementById("player-title");
+    let selectedMovie = null;
 
-    const playerModal = document.getElementById('playerModal');
-    const playerFrame = document.getElementById('moviePlayer');
-    const playerTitle = document.getElementById('playerTitle');
-    const closePlayer = document.getElementById('closePlayer');
+    let currentQuery = "";
+    let currentPage = 1;
+    let totalPages = 1;
+    let requestToken = 0;
 
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
-
-    const movieSuggestInput = document.getElementById('movieSuggestInput');
-    const actorSuggestInput = document.getElementById('actorSuggestInput');
-    const directorSuggestInput = document.getElementById('directorSuggestInput');
-    const movieDropdown = document.getElementById('movieDropdown');
-    const actorDropdown = document.getElementById('actorDropdown');
-    const directorDropdown = document.getElementById('directorDropdown');
-
-    let movieSuggestions = [];
-    let actorSuggestions = [];
-    let directorSuggestions = [];
-
-    tabButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        tabButtons.forEach(btn => btn.classList.remove('active'));
-        tabContents.forEach(content => content.classList.remove('active'));
-        button.classList.add('active');
-        document.getElementById(button.dataset.tab).classList.add('active');
-      });
-    });
-
-    const escapeHTML = (text = '') => String(text).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-    const yearOf = date => date ? date.split('-')[0] : 'Sin fecha';
-
-    // Abre el reproductor usando el ID TMDB de la película seleccionada.
-    function openMoviePlayer(movieId, title = 'Reproductor') {
-      if (!movieId) return;
-      playerTitle.textContent = title;
-      playerFrame.src = `https://vidarium.st/embed/movie/${encodeURIComponent(movieId)}`;
-      playerModal.classList.add('active');
+    function showState(title, message, loading = false) {
+      stateEl.hidden = false;
+      stateEl.innerHTML = "";
+      if (loading) {
+        const spinner = document.createElement("div");
+        spinner.className = "spinner";
+        stateEl.append(spinner);
+      }
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const detail = document.createElement("div");
+      detail.textContent = message;
+      stateEl.append(strong, detail);
     }
 
-    // Detiene el vídeo al cerrar el reproductor.
-    function closeMoviePlayer() {
-      playerModal.classList.remove('active');
-      playerFrame.src = 'about:blank';
+    function clearState() {
+      stateEl.hidden = true;
+      stateEl.textContent = "";
     }
 
-    function toSaveTitle(title = '') {
-      return String(title)
-        .trim()
-        .toLowerCase()
-        .replace(/\b\p{L}/gu, letter => letter.toUpperCase());
-    }
+    async function fetchMovies({ append = false } = {}) {
+      const token = ++requestToken;
+      const query = currentQuery.trim();
+      const page = append ? currentPage + 1 : 1;
+      if (!append) {
+        resultsEl.replaceChildren();
+        countEl.textContent = "";
+        moreRow.hidden = true;
+        showState("Buscando películas…", "Un momento, estamos preparando los resultados.", true);
+      } else {
+        moreButton.disabled = true;
+        moreButton.textContent = "Cargando…";
+      }
 
-    function buildSaveName(englishTitle, fallbackTitle, releaseDate) {
-      const title = toSaveTitle(englishTitle || fallbackTitle || 'Sin título');
-      const year = releaseDate ? releaseDate.split('-')[0] : 'Sin fecha';
-      return `${title} - (${year})`;
-    }
-
-    const posterHTML = (path, title) => path
-      ? `<img src="${IMG_342 + path}" alt="${escapeHTML(title)}" loading="lazy">`
-      : `<div style="height:100%;display:grid;place-items:center;color:#a8b3cf;text-align:center;padding:20px"><i class="fa-solid fa-image" style="font-size:42px;margin-bottom:12px"></i><br>Sin póster</div>`;
-
-    function setStatus(message = '', type = 'normal') {
-      statusBox.className = type === 'error' ? 'status error' : 'status';
-      statusBox.innerHTML = message ? `<div class="pill">${message}</div>` : '';
-    }
-
-    async function api(path) {
-      const res = await fetch(`${BASE_URL}${path}${path.includes('?') ? '&' : '?'}api_key=${TMDB_API_KEY}`);
-      if (!res.ok) throw new Error(`Error ${res.status}`);
-      return res.json();
-    }
-
-    async function getImdbId(movieId) {
       try {
-        const data = await api(`/movie/${movieId}/external_ids?`);
-        return data.imdb_id || 'No disponible';
-      } catch {
-        return 'No disponible';
-      }
-    }
-
-    async function getCredits(movieId) {
-      try {
-        const data = await api(`/movie/${movieId}/credits?language=es-ES`);
-
-        const directors = (data.crew || [])
-          .filter(p => p.job === 'Director')
-          .map(p => ({ id: p.id, name: p.name }));
-
-        const director = directors.length
-          ? directors.map(p => p.name).join(', ')
-          : 'No disponible';
-
-        const cast = (data.cast || [])
-          .slice(0, 8)
-          .map(p => ({ id: p.id, name: p.name }));
-
-        return { director, directors, cast };
-      } catch {
-        return { director:'No disponible', directors:[], cast:[] };
-      }
-    }
-
-    async function searchMovies(query) {
-      return api(`/search/movie?language=es-ES&include_adult=false&page=1&query=${encodeURIComponent(query)}`);
-    }
-
-    async function searchPeople(query) {
-      return api(`/search/person?language=es-ES&include_adult=false&page=1&query=${encodeURIComponent(query)}`);
-    }
-
-    async function getPersonMovieCredits(personId) {
-      try {
-        return await api(`/person/${personId}/movie_credits?language=es-ES`);
-      } catch {
-        return { cast: [], crew: [] };
-      }
-    }
-
-    async function enrichForCards(movies) {
-      const top = movies.slice(0, 12);
-      const enriched = await Promise.all(top.map(async movie => ({
-        ...movie,
-        imdb_id: await getImdbId(movie.id)
-      })));
-      return enriched;
-    }
-
-    function renderMovies(movies) {
-      if (!movies.length) {
-        grid.innerHTML = `<div class="empty"><i class="fa-solid fa-face-frown"></i><h3>No encontré resultados</h3><p>Prueba escribiendo el título de otra forma.</p></div>`;
-        return;
-      }
-
-      grid.innerHTML = movies.map((m, index) => `
-        <article class="movie-card" data-id="${m.id}" style="animation-delay:${index * 45}ms">
-          <div class="poster">
-            ${posterHTML(m.poster_path, m.title)}
-            <div class="rating"><i class="fa-solid fa-star"></i> ${m.vote_average ? m.vote_average.toFixed(1) : '—'}</div>
-          </div>
-          <div class="card-info">
-            <h3 class="movie-title">${escapeHTML(m.title || 'Sin título')}</h3>
-            <div class="meta">
-              <span class="chip"><i class="fa-regular fa-calendar"></i> ${yearOf(m.release_date)}</span>
-              <span class="chip"><i class="fa-solid fa-users"></i> ${m.vote_count || 0}</span>
-            </div>
-            <div class="ids">
-              <div class="id-line"><span>TMDB</span><strong>${m.id}</strong></div>
-              <div class="id-line"><span>IMDB</span><strong>${escapeHTML(m.imdb_id || 'Abre ficha')}</strong></div>
-              <button class="watch-link card-watch-button" type="button" data-watch-id="${m.id}" data-watch-title="${escapeHTML(m.title || 'Película')}" onclick="event.stopPropagation()">
-                <i class="fa-solid fa-play"></i> VER
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join('');
-
-      document.querySelectorAll('.movie-card').forEach(card => {
-        card.addEventListener('click', () => openDetails(card.dataset.id));
-      });
-
-      grid.querySelectorAll('.card-watch-button').forEach(button => {
-        button.addEventListener('click', event => {
-          event.stopPropagation();
-          openMoviePlayer(button.dataset.watchId, button.dataset.watchTitle || 'Reproductor');
+        const endpoint = query
+          ? `${API_BASE}/search/movie`
+          : `${API_BASE}/movie/popular`;
+        const params = new URLSearchParams({
+          api_key: TMDB_API_KEY, language: "es-ES", page: String(page)
         });
-      });
-    }
+        if (query) params.set("query", query);
 
-    function debounce(fn, delay = 350) {
-      let timer;
-      return (...args) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn(...args), delay);
-      };
-    }
-
-    function closeAllDropdowns(except = null) {
-      [movieDropdown, actorDropdown, directorDropdown].forEach(menu => {
-        if (menu !== except) menu.classList.remove('active');
-      });
-    }
-
-    function showDropdown(menu, html) {
-      menu.innerHTML = html;
-      menu.classList.add('active');
-    }
-
-    function showDropdownLoading(menu, text) {
-      showDropdown(menu, `<div class="dropdown-empty"><i class="fa-solid fa-spinner fa-spin"></i> ${text}</div>`);
-    }
-
-    function showDropdownEmpty(menu, text) {
-      showDropdown(menu, `<div class="dropdown-empty">${text}</div>`);
-    }
-
-    function knownForText(person) {
-      const titles = (person.known_for || [])
-        .map(item => item.title || item.name)
-        .filter(Boolean)
-        .slice(0, 2)
-        .join(', ');
-
-      return titles || person.known_for_department || 'Sin información';
-    }
-
-    function renderMovieDropdown(movies) {
-      movieSuggestions = (movies || []).slice(0, 8);
-
-      if (!movieSuggestions.length) {
-        showDropdownEmpty(movieDropdown, 'No encontré películas.');
-        return;
-      }
-
-      showDropdown(movieDropdown, movieSuggestions.map((movie, index) => `
-        <button class="dropdown-item" type="button" data-index="${index}">
-          <span>
-            <strong>${escapeHTML(movie.title || 'Sin título')}</strong>
-            <small>${yearOf(movie.release_date)} · TMDB ${movie.id}</small>
-          </span>
-          <i class="fa-solid fa-film"></i>
-        </button>
-      `).join(''));
-
-      movieDropdown.querySelectorAll('.dropdown-item').forEach(button => {
-        button.addEventListener('click', async () => {
-          const movie = movieSuggestions[Number(button.dataset.index)];
-          if (!movie) return;
-
-          closeAllDropdowns();
-          movieSuggestInput.value = movie.title || '';
-          input.value = movie.title || '';
-
-          setStatus(`<i class="fa-solid fa-spinner fa-spin"></i> Cargando “${escapeHTML(movie.title || 'película')}”...`);
-          subtitle.textContent = `Película seleccionada: ${movie.title || 'Sin título'}`;
-          grid.innerHTML = `<div class="loading-card"><i class="fa-solid fa-spinner fa-spin"></i><h3>Cargando película</h3><p>Preparando resultado seleccionado...</p></div>`;
-
-          try {
-            const enriched = await enrichForCards([movie]);
-            renderMovies(enriched);
-            setStatus(`<i class="fa-solid fa-check"></i> Película cargada.`);
-          } catch (error) {
-            grid.innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i><h3>No se pudo cargar la película</h3><p>${escapeHTML(error.message)}</p></div>`;
-            setStatus(`<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHTML(error.message)}`, 'error');
+        const response = await fetch(`${endpoint}?${params}`);
+        if (!response.ok) {
+          let detail = `TMDB respondió con el error ${response.status}.`;
+          if (response.status === 401) {
+            detail = "TMDB ha rechazado la API key. Comprueba que sea la clave API v3 (no el token de lectura API v4) y que esté activa.";
+          } else if (response.status === 429) {
+            detail = "Se han realizado demasiadas búsquedas seguidas. Espera un momento y vuelve a intentarlo.";
           }
-        });
-      });
-    }
-
-    function renderPeopleDropdown(menu, people, type) {
-      const list = (people || []).slice(0, 8);
-
-      if (type === 'actor') actorSuggestions = list;
-      if (type === 'director') directorSuggestions = list;
-
-      if (!list.length) {
-        showDropdownEmpty(menu, type === 'actor' ? 'No encontré actores.' : 'No encontré directores.');
-        return;
-      }
-
-      showDropdown(menu, list.map((person, index) => {
-        const extra = type === 'director' && person._directorMoviesCount
-          ? `${person._directorMoviesCount} película(s) dirigidas`
-          : knownForText(person);
-
-        return `
-          <button class="dropdown-item" type="button" data-index="${index}">
-            <span>
-              <strong>${escapeHTML(person.name || 'Sin nombre')}</strong>
-              <small>${escapeHTML(extra)}</small>
-            </span>
-            <i class="fa-solid ${type === 'actor' ? 'fa-user' : 'fa-video'}"></i>
-          </button>
-        `;
-      }).join(''));
-
-      menu.querySelectorAll('.dropdown-item').forEach(button => {
-        button.addEventListener('click', () => {
-          const listSource = type === 'actor' ? actorSuggestions : directorSuggestions;
-          const person = listSource[Number(button.dataset.index)];
-          if (!person) return;
-
-          if (type === 'actor') actorSuggestInput.value = person.name || '';
-          if (type === 'director') directorSuggestInput.value = person.name || '';
-
-          loadPersonMovies(person.id, person.name, type);
-        });
-      });
-    }
-
-    function normalizePersonMovies(items) {
-      const seen = new Set();
-
-      return (items || [])
-        .filter(item => item.id && (item.title || item.original_title))
-        .map(item => ({
-          id: item.id,
-          title: item.title || item.original_title || 'Sin título',
-          poster_path: item.poster_path || null,
-          release_date: item.release_date || '',
-          vote_average: Number(item.vote_average) || 0,
-          vote_count: Number(item.vote_count) || 0,
-          imdb_id: 'Abre ficha'
-        }))
-        .filter(movie => {
-          if (seen.has(movie.id)) return false;
-          seen.add(movie.id);
-          return true;
-        })
-        .sort((a, b) => {
-          const ratingDiff = (b.vote_average || 0) - (a.vote_average || 0);
-          if (ratingDiff !== 0) return ratingDiff;
-
-          const votesDiff = (b.vote_count || 0) - (a.vote_count || 0);
-          if (votesDiff !== 0) return votesDiff;
-
-          return (b.release_date || '').localeCompare(a.release_date || '');
-        });
-    }
-
-    async function loadPersonMovies(personId, personName, type) {
-      closeAllDropdowns();
-      modal.classList.remove('active');
-
-      const actionText = type === 'director' ? 'dirigidas' : 'actuadas';
-      const labelText = type === 'director' ? 'Director' : 'Actor';
-
-      setStatus(`<i class="fa-solid fa-spinner fa-spin"></i> Buscando películas ${actionText} por “${escapeHTML(personName)}”...`);
-      subtitle.textContent = `${labelText}: ${personName} · Ordenado de mejor valorada a menor`;
-      grid.innerHTML = `<div class="loading-card"><i class="fa-solid fa-spinner fa-spin"></i><h3>Explorando filmografía</h3><p>Buscando películas ${actionText}...</p></div>`;
-
-      try {
-        const credits = await getPersonMovieCredits(personId);
-
-        const rawMovies = type === 'director'
-          ? (credits.crew || []).filter(item => item.job === 'Director')
-          : (credits.cast || []);
-
-        const movies = normalizePersonMovies(rawMovies);
-
-        renderMovies(movies);
-
-        if (movies.length) {
-          setStatus(`<i class="fa-solid fa-check"></i> ${movies.length} película(s) ${actionText} por “${escapeHTML(personName)}”, ordenadas de mejor valorada a menor.`);
-        } else {
-          setStatus(`<i class="fa-solid fa-circle-info"></i> No encontré películas ${actionText} para “${escapeHTML(personName)}”.`, 'error');
+          throw new Error(detail);
         }
+        const data = await response.json();
+        if (token !== requestToken) return;
+
+        const movies = (data.results || []).filter(movie => movie.id && movie.title);
+        currentPage = data.page || page;
+        totalPages = Math.min(data.total_pages || 1, 500);
+        if (!append) resultsEl.replaceChildren();
+
+        if (!movies.length && !append) {
+          showState("No encontramos resultados", "Prueba con otro título o revisa cómo lo has escrito.");
+          return;
+        }
+
+        clearState();
+        movies.forEach(movie => resultsEl.append(createMovieCard(movie)));
+        countEl.textContent = data.total_results
+          ? `${Number(data.total_results).toLocaleString("es-ES")} resultados`
+          : "";
+        moreRow.hidden = currentPage >= totalPages;
       } catch (error) {
-        grid.innerHTML = `<div class="empty"><i class="fa-solid fa-wifi"></i><h3>Error de conexión</h3><p>No se pudo consultar TMDB.</p></div>`;
-        setStatus(`<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHTML(error.message)}`, 'error');
+        if (token !== requestToken) return;
+        if (!append) resultsEl.replaceChildren();
+        showState("No se pudo completar la búsqueda", error.message || "Comprueba tu conexión e inténtalo de nuevo.");
+        moreRow.hidden = true;
+      } finally {
+        if (token === requestToken) {
+          moreButton.disabled = false;
+          moreButton.textContent = "Cargar más";
+        }
       }
     }
 
-    movieSuggestInput.addEventListener('input', debounce(async () => {
-      const query = movieSuggestInput.value.trim();
+    function createMovieCard(movie) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "movie";
+      button.setAttribute("aria-label", `Abrir ${movie.title}`);
 
-      if (query.length < 2) {
-        movieDropdown.classList.remove('active');
-        return;
+      const posterWrap = document.createElement("div");
+      posterWrap.className = "poster-wrap";
+      if (movie.poster_path) {
+        const img = document.createElement("img");
+        img.className = "poster";
+        img.loading = "lazy";
+        img.alt = `Póster de ${movie.title}`;
+        img.src = IMAGE_BASE + movie.poster_path;
+        img.onerror = () => img.remove();
+        posterWrap.append(img);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "poster-placeholder";
+        placeholder.textContent = "🎬";
+        posterWrap.append(placeholder);
       }
 
-      closeAllDropdowns(movieDropdown);
-      showDropdownLoading(movieDropdown, 'Buscando películas...');
+      if (Number.isFinite(movie.vote_average) && movie.vote_average > 0) {
+        const rating = document.createElement("span");
+        rating.className = "rating";
+        rating.textContent = `★ ${movie.vote_average.toFixed(1)}`;
+        posterWrap.append(rating);
+      }
+
+      const name = document.createElement("span");
+      name.className = "movie-title";
+      name.textContent = movie.title;
+
+      const year = document.createElement("span");
+      year.className = "movie-year";
+      year.textContent = movie.release_date ? movie.release_date.slice(0, 4) : "Año desconocido";
+
+      button.append(posterWrap, name, year);
+      button.addEventListener("click", () => openPlayer(movie));
+      return button;
+    }
+
+    async function openPlayer(movie) {
+      selectedMovie = movie;
+      document.getElementById("details-title").textContent = movie.title;
+      document.getElementById("details-heading").textContent = "Detalles de la película";
+      document.getElementById("details-year").textContent =
+        movie.release_date ? `ESTRENO · ${movie.release_date.slice(0, 4)}` : "AÑO NO DISPONIBLE";
+      document.getElementById("details-overview").textContent =
+        movie.overview || "No hay sinopsis disponible en español.";
+      const poster = document.getElementById("details-poster");
+      poster.src = movie.poster_path ? IMAGE_BASE + movie.poster_path : "";
+      poster.alt = `Póster de ${movie.title}`;
+      document.getElementById("details-director").textContent = "Consultando…";
+      document.getElementById("details-cast").textContent = "Consultando…";
+      detailsModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("close-details").focus();
 
       try {
-        const data = await searchMovies(query);
-        renderMovieDropdown(data.results || []);
+        const response = await fetch(`${API_BASE}/movie/${encodeURIComponent(movie.id)}/credits?api_key=${encodeURIComponent(TMDB_API_KEY)}&language=es-ES`);
+        if (!response.ok) throw new Error("No se pudieron cargar los créditos");
+        const credits = await response.json();
+        if (!selectedMovie || selectedMovie.id !== movie.id) return;
+        const director = (credits.crew || []).find(person => person.job === "Director");
+        document.getElementById("details-director").textContent = director?.name || "No disponible";
+        const cast = (credits.cast || []).slice(0, 6).map(person => person.name);
+        document.getElementById("details-cast").textContent = cast.length ? cast.join(", ") : "No disponible";
       } catch {
-        showDropdownEmpty(movieDropdown, 'No se pudo buscar películas.');
-      }
-    }));
-
-    actorSuggestInput.addEventListener('input', debounce(async () => {
-      const query = actorSuggestInput.value.trim();
-
-      if (query.length < 2) {
-        actorDropdown.classList.remove('active');
-        return;
-      }
-
-      closeAllDropdowns(actorDropdown);
-      showDropdownLoading(actorDropdown, 'Buscando actores...');
-
-      try {
-        const data = await searchPeople(query);
-        const actors = (data.results || [])
-          .filter(person => person.known_for_department === 'Acting' || knownForText(person))
-          .slice(0, 8);
-
-        renderPeopleDropdown(actorDropdown, actors, 'actor');
-      } catch {
-        showDropdownEmpty(actorDropdown, 'No se pudo buscar actores.');
-      }
-    }));
-
-    directorSuggestInput.addEventListener('input', debounce(async () => {
-      const query = directorSuggestInput.value.trim();
-
-      if (query.length < 2) {
-        directorDropdown.classList.remove('active');
-        return;
-      }
-
-      closeAllDropdowns(directorDropdown);
-      showDropdownLoading(directorDropdown, 'Buscando directores...');
-
-      try {
-        const data = await searchPeople(query);
-        const topPeople = (data.results || []).slice(0, 8);
-
-        const checkedPeople = await Promise.all(topPeople.map(async person => {
-          const credits = await getPersonMovieCredits(person.id);
-          const directorMovies = (credits.crew || []).filter(item => item.job === 'Director');
-          return {
-            ...person,
-            _directorMoviesCount: directorMovies.length
-          };
-        }));
-
-        const directors = checkedPeople.filter(person => person._directorMoviesCount > 0);
-        renderPeopleDropdown(directorDropdown, directors, 'director');
-      } catch {
-        showDropdownEmpty(directorDropdown, 'No se pudo buscar directores.');
-      }
-    }));
-
-    document.addEventListener('click', event => {
-      if (!event.target.closest('.selector-box')) {
-        closeAllDropdowns();
-      }
-    });
-
-    async function openDetails(movieId) {
-      modal.classList.add('active');
-      modalTitle.textContent = 'Cargando ficha...';
-      modalBody.innerHTML = `<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><h3>Cargando detalles</h3><p>Preparando la ficha completa.</p></div>`;
-
-      try {
-        const [movie, movieEnglish, imdbId, credits] = await Promise.all([
-          api(`/movie/${movieId}?language=es-ES`),
-          api(`/movie/${movieId}?language=en-US`),
-          getImdbId(movieId),
-          getCredits(movieId)
-        ]);
-
-        const saveName = buildSaveName(
-          movieEnglish.title || movieEnglish.original_title,
-          movie.title || movie.original_title,
-          movie.release_date || movieEnglish.release_date
-        );
-
-        modalTitle.textContent = movie.title || 'Ficha de película';
-        modalBody.innerHTML = `
-          <div class="modal-poster">
-            ${movie.poster_path ? `<img src="${IMG_500 + movie.poster_path}" alt="${escapeHTML(movie.title)}">` : `<div style="height:100%;display:grid;place-items:center;color:#a8b3cf">Sin póster</div>`}
-          </div>
-          <div class="details">
-            <div class="overview">${escapeHTML(movie.overview || 'Sin sinopsis disponible.')}</div>
-            <button class="watch-link detail-watch-button" type="button" data-watch-id="${movie.id}" data-watch-title="${escapeHTML(movie.title || 'Película')}">
-              <i class="fa-solid fa-play"></i> VER PELÍCULA
-            </button>
-            <div class="detail-grid">
-              <div class="detail"><span>Título original</span><strong>${escapeHTML(movie.original_title || movie.title)}</strong></div>
-              <div class="detail"><span>Nombre a guardar</span><strong>${escapeHTML(saveName)}<button class="copy" data-copy="${escapeHTML(saveName)}">Copiar</button></strong></div>
-              <div class="detail"><span>Estreno</span><strong>${escapeHTML(movie.release_date || 'No disponible')}</strong></div>
-              <div class="detail"><span>Puntuación</span><strong>⭐ ${movie.vote_average ? movie.vote_average.toFixed(1) : '—'} / 10</strong></div>
-              <div class="detail"><span>Votos</span><strong>${movie.vote_count || 0}</strong></div>
-              <div class="detail"><span>TMDB ID</span><strong>${movie.id}<button class="copy" data-copy="${movie.id}">Copiar</button></strong></div>
-              <div class="detail"><span>IMDB ID</span><strong>${escapeHTML(imdbId)}${imdbId !== 'No disponible' ? `<button class="copy" data-copy="${escapeHTML(imdbId)}">Copiar</button>` : ''}</strong></div>
-              <div class="detail">
-                <span>Director</span>
-                <div class="people">
-                  ${credits.directors.length ? credits.directors.map(person => `
-                    <button class="person is-clickable" type="button" data-person-id="${person.id}" data-person-name="${escapeHTML(person.name)}" data-person-type="director">${escapeHTML(person.name)}</button>
-                  `).join('') : '<strong>No disponible</strong>'}
-                </div>
-              </div>
-              <div class="detail"><span>Duración</span><strong>${movie.runtime ? movie.runtime + ' min' : 'No disponible'}</strong></div>
-            </div>
-            <div class="detail">
-              <span>Reparto principal</span>
-              <div class="people">
-                ${credits.cast.length ? credits.cast.map(person => `
-                  <button class="person is-clickable" type="button" data-person-id="${person.id}" data-person-name="${escapeHTML(person.name)}" data-person-type="actor">${escapeHTML(person.name)}</button>
-                `).join('') : '<strong>No disponible</strong>'}
-              </div>
-            </div>
-          </div>
-        `;
-
-        modalBody.querySelectorAll('.detail-watch-button').forEach(btn => {
-          btn.addEventListener('click', () => {
-            openMoviePlayer(btn.dataset.watchId, btn.dataset.watchTitle || 'Reproductor');
-          });
-        });
-
-        modalBody.querySelectorAll('.copy').forEach(btn => {
-          btn.addEventListener('click', async e => {
-            e.stopPropagation();
-            await navigator.clipboard.writeText(btn.dataset.copy);
-            btn.textContent = 'Copiado';
-            setTimeout(() => btn.textContent = 'Copiar', 900);
-          });
-        });
-
-        modalBody.querySelectorAll('.person.is-clickable').forEach(btn => {
-          btn.addEventListener('click', e => {
-            e.stopPropagation();
-            loadPersonMovies(btn.dataset.personId, btn.dataset.personName, btn.dataset.personType);
-          });
-        });
-      } catch (error) {
-        modalTitle.textContent = 'Error';
-        modalBody.innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i><h3>No se pudo cargar la película</h3><p>${escapeHTML(error.message)}</p></div>`;
+        if (selectedMovie?.id === movie.id) {
+          document.getElementById("details-director").textContent = "No disponible";
+          document.getElementById("details-cast").textContent = "No disponible";
+        }
       }
     }
 
-    form.addEventListener('submit', async event => {
+    function showMoviePlayer() {
+      if (!selectedMovie) return;
+      playerTitle.textContent = selectedMovie.title;
+      frame.src = `https://vidarium.st/embed/movie/${encodeURIComponent(selectedMovie.id)}`;
+      detailsModal.classList.remove("open");
+      playerModal.classList.add("open");
+      document.getElementById("close-player").focus();
+    }
+
+    function closeDetails() {
+      detailsModal.classList.remove("open");
+      selectedMovie = null;
+      document.body.style.overflow = "";
+    }
+
+    function closePlayer() {
+      playerModal.classList.remove("open");
+      frame.src = "about:blank";
+      document.body.style.overflow = "";
+    }
+
+    function runSearch() {
+      currentQuery = queryInput.value.trim();
+      titleEl.textContent = currentQuery ? `Resultados para “${currentQuery}”` : "Películas populares";
+      fetchMovies();
+    }
+
+    // El formulario gestiona tanto el clic en Buscar como el envío con Enter.
+    form.addEventListener("submit", event => {
       event.preventDefault();
-      const query = input.value.trim();
+      runSearch();
+    });
 
-      if (!query) {
-        setStatus('<i class="fa-solid fa-circle-exclamation"></i> Escribe el nombre de una película.', 'error');
-        input.focus();
-        return;
-      }
-
-      setStatus(`<i class="fa-solid fa-spinner fa-spin"></i> Buscando “${escapeHTML(query)}”...`);
-      subtitle.textContent = `Búsqueda: ${query}`;
-      grid.innerHTML = `<div class="loading-card"><i class="fa-solid fa-spinner fa-spin"></i><h3>Explorando TMDB</h3><p>Buscando coincidencias reales...</p></div>`;
-
-      try {
-        const data = await searchMovies(query);
-        const enriched = await enrichForCards(data.results || []);
-        renderMovies(enriched);
-        setStatus(`<i class="fa-solid fa-check"></i> ${enriched.length} resultado(s) encontrados.`);
-      } catch (error) {
-        grid.innerHTML = `<div class="empty"><i class="fa-solid fa-wifi"></i><h3>Error de conexión</h3><p>No se pudo consultar TMDB.</p></div>`;
-        setStatus(`<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHTML(error.message)}`, 'error');
+    // Respaldo explícito para Enter en el campo de búsqueda.
+    queryInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        form.requestSubmit();
       }
     });
 
-    closeModal.addEventListener('click', () => modal.classList.remove('active'));
-    modal.addEventListener('click', e => {
-      if (e.target === modal) modal.classList.remove('active');
+    moreButton.addEventListener("click", () => fetchMovies({ append: true }));
+    document.getElementById("watch-movie").addEventListener("click", showMoviePlayer);
+    document.getElementById("close-details").addEventListener("click", closeDetails);
+    document.getElementById("close-player").addEventListener("click", closePlayer);
+    detailsModal.addEventListener("click", event => { if (event.target === detailsModal) closeDetails(); });
+    playerModal.addEventListener("click", event => { if (event.target === playerModal) closePlayer(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && playerModal.classList.contains("open")) closePlayer();
+      else if (event.key === "Escape" && detailsModal.classList.contains("open")) closeDetails();
     });
 
-    closePlayer.addEventListener('click', closeMoviePlayer);
-    playerModal.addEventListener('click', e => {
-      if (e.target === playerModal) closeMoviePlayer();
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        modal.classList.remove('active');
-        closeMoviePlayer();
-      }
-    });
-
-    document.querySelectorAll('.mundial-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mundial-btn')
-          .forEach(b => b.classList.remove('active'));
-
-        document.querySelectorAll('.mundial-video iframe')
-          .forEach(frame => frame.classList.remove('active'));
-
-        btn.classList.add('active');
-
-        document
-          .getElementById(btn.dataset.video)
-          .classList.add('active');
-      });
-    });
-
-    const themeToggle = document.getElementById('themeToggle');
-    const savedTheme = localStorage.getItem('moviepulse-theme');
-
-    if(savedTheme === 'dark'){
-      document.body.classList.add('dark-mode');
-      themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
-    }
-
-    themeToggle.addEventListener('click', () => {
-      document.body.classList.toggle('dark-mode');
-
-      const dark = document.body.classList.contains('dark-mode');
-
-      localStorage.setItem(
-        'moviepulse-theme',
-        dark ? 'dark' : 'light'
-      );
-
-      themeToggle.innerHTML = dark
-        ? '<i class="fa-solid fa-sun"></i>'
-        : '<i class="fa-solid fa-moon"></i>';
-    });
+    fetchMovies();
   </script>
 </body>
 </html>
-
-
-
-
 
 
 
