@@ -391,6 +391,25 @@
       z-index:10000;
     }
     .modal.active{display:flex;animation:fadeIn .18s ease both}
+    .player-modal-box{
+      width:min(1200px,96vw);
+      background:#080808;
+      border:1px solid #303030;
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 30px 90px rgba(0,0,0,.4);
+    }
+    .player-frame-wrap{
+      width:100%;
+      aspect-ratio:16/9;
+      background:#000;
+    }
+    .player-frame-wrap iframe{
+      display:block;
+      width:100%;
+      height:100%;
+      border:0;
+    }
     @keyframes fadeIn{from{opacity:0}to{opacity:1}}
     .modal-box{
       width:min(920px,96vw);
@@ -946,6 +965,21 @@
     </div>
   </div>
 
+  <div class="modal" id="playerModal" aria-label="Reproductor de película">
+    <div class="player-modal-box">
+      <div class="modal-top">
+        <h3 id="playerTitle">Reproductor</h3>
+        <button class="close" id="closePlayer" type="button" aria-label="Cerrar reproductor">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="player-frame-wrap">
+        <iframe id="moviePlayer" src="about:blank" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+          referrerpolicy="no-referrer" title="Reproductor de película"></iframe>
+      </div>
+    </div>
+  </div>
+
   <script>
     const TMDB_API_KEY = 'b60c8fb1893bba0f1380297e7a40257e';
     const BASE_URL = 'https://api.themoviedb.org/3';
@@ -961,6 +995,10 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
     const closeModal = document.getElementById('closeModal');
+    const playerModal = document.getElementById('playerModal');
+    const playerFrame = document.getElementById('moviePlayer');
+    const playerTitle = document.getElementById('playerTitle');
+    const closePlayer = document.getElementById('closePlayer');
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
 
@@ -986,6 +1024,18 @@
 
     const escapeHTML = (text = '') => String(text).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
     const yearOf = date => date ? date.split('-')[0] : 'Sin fecha';
+
+    function openMoviePlayer(movieId, title = 'Reproductor') {
+      if (!movieId) return;
+      playerTitle.textContent = title;
+      playerFrame.src = `https://vidarium.st/embed/movie/${encodeURIComponent(movieId)}`;
+      playerModal.classList.add('active');
+    }
+
+    function closeMoviePlayer() {
+      playerModal.classList.remove('active');
+      playerFrame.src = 'about:blank';
+    }
 
     // Genera el nombre a guardar con el título oficial en inglés y el año.
     function toSaveTitle(title = '') {
@@ -1090,9 +1140,9 @@
             <div class="ids">
               <div class="id-line"><span>TMDB</span><strong>${m.id}</strong></div>
               <div class="id-line"><span>IMDB</span><strong>${escapeHTML(m.imdb_id || 'Abre ficha')}</strong></div>
-              <a class="watch-link" href="https://rivestream.ru/watch?type=movie&id=${encodeURIComponent(m.id)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+              <button class="watch-link card-watch-button" type="button" data-watch-id="${m.id}" data-watch-title="${escapeHTML(m.title || 'Película')}" onclick="event.stopPropagation()">
                 <i class="fa-solid fa-play"></i> VER
-              </a>
+              </button>
             </div>
           </div>
         </article>
@@ -1100,6 +1150,12 @@
 
       document.querySelectorAll('.movie-card').forEach(card => {
         card.addEventListener('click', () => openDetails(card.dataset.id));
+      });
+      grid.querySelectorAll('.card-watch-button').forEach(button => {
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          openMoviePlayer(button.dataset.watchId, button.dataset.watchTitle || 'Reproductor');
+        });
       });
     }
 
@@ -1392,9 +1448,9 @@
           </div>
           <div class="details">
             <div class="overview">${escapeHTML(movie.overview || 'Sin sinopsis disponible.')}</div>
-            <a class="watch-link" href="https://rivestream.ru/watch?type=movie&id=${encodeURIComponent(movie.id)}" target="_blank" rel="noopener noreferrer">
-                <i class="fa-solid fa-play"></i> VER PELÍCULA
-              </a>
+            <button class="watch-link detail-watch-button" type="button" data-watch-id="${movie.id}" data-watch-title="${escapeHTML(movie.title || 'Película')}">
+              <i class="fa-solid fa-play"></i> VER PELÍCULA
+            </button>
               <div class="detail-grid">
               <div class="detail"><span>Título original</span><strong>${escapeHTML(movie.original_title || movie.title)}</strong></div>
               <div class="detail"><span>Nombre a guardar</span><strong>${escapeHTML(saveName)}<button class="copy" data-copy="${escapeHTML(saveName)}">Copiar</button></strong></div>
@@ -1423,6 +1479,12 @@
             </div>
           </div>
         `;
+
+        modalBody.querySelectorAll('.detail-watch-button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openMoviePlayer(btn.dataset.watchId, btn.dataset.watchTitle || 'Reproductor');
+          });
+        });
 
         modalBody.querySelectorAll('.copy').forEach(btn => {
           btn.addEventListener('click', async e => {
@@ -1472,7 +1534,17 @@
 
     closeModal.addEventListener('click', () => modal.classList.remove('active'));
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('active'); });
+
+    closePlayer.addEventListener('click', closeMoviePlayer);
+    playerModal.addEventListener('click', e => {
+      if (e.target === playerModal) closeMoviePlayer();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        modal.classList.remove('active');
+        closeMoviePlayer();
+      }
+    });
 
     document.querySelectorAll('.mundial-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1521,15 +1593,6 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
 
 
 
