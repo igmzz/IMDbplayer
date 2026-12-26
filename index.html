@@ -1,469 +1,797 @@
+
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f5">
-  <title>CineScope — Buscador de películas</title>
-  <script>try { document.documentElement.dataset.theme = localStorage.getItem('cinescope-theme') === 'dark' ? 'dark' : 'light'; } catch {} </script>
-  <style>
-:root{color-scheme:light;--bg:#f4f4f2;--panel:#fff;--soft:#e9e9e5;--text:#121212;--muted:#626262;--line:#dcdcd7;--action:#181818;--action-text:#fff;--shadow:0 24px 80px #0001}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101111;--panel:#191a1a;--soft:#242626;--text:#f4f4f2;--muted:#a9aaa9;--line:#353737;--action:#efefed;--action-text:#151515;--shadow:0 24px 80px #0005}
-*{box-sizing:border-box} [hidden]{display:none!important}
-html{scroll-behavior:smooth} body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Netflix Sans","Arial","Helvetica Neue",Helvetica,sans-serif;transition:background .3s,color .3s;font-size:15px;-webkit-font-smoothing:antialiased}
-button,input{font:inherit} button{cursor:pointer;color:inherit} button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:4px} button:disabled{opacity:.5;cursor:wait}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f4f2">
+<title>CineScope — Buscador de películas</title>
+<script>
+try {
+document.documentElement.dataset.theme =
+localStorage.getItem('cinescope-theme') === 'dark' ? 'dark' : 'light';
+} catch {}
+</script>
+<style>
+:root {
+color-scheme:light;
+--bg:#f4f4f2;--panel:#fff;--soft:#e9e9e5;
+--text:#121212;--muted:#626262;--line:#dcdcd7;
+--action:#181818;--action-text:#fff;
+}
+:root[data-theme=dark] {
+color-scheme:dark;
+--bg:#101111;--panel:#191a1a;--soft:#242626;
+--text:#f4f4f2;--muted:#a9aaa9;--line:#353737;
+--action:#efefed;--action-text:#151515;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+margin:0;min-height:100vh;background:var(--bg);
+color:var(--text);
+font-family:"Netflix Sans",Arial,"Helvetica Neue",sans-serif;
+transition:background .3s,color .3s;
+font-size:15px;-webkit-font-smoothing:antialiased
+}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{
+outline:2px solid currentColor;outline-offset:4px
+}
 .shell{max-width:1512px;width:calc(100% - 96px);margin:auto}
-header{height:88px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}
+header{
+height:88px;display:flex;align-items:center;
+justify-content:space-between;gap:24px;
+border-bottom:1px solid var(--line)
+}
 .brand{display:flex;align-items:center;gap:11px;font-size:24px;font-weight:800;letter-spacing:-1.3px}
-.brand-mark{width:37px;height:37px;display:grid;place-items:center;background:var(--action);color:var(--action-text);border-radius:11px}.brand-mark svg{width:21px;height:21px;stroke:currentColor}
-.header-actions{display:flex;align-items:center;gap:18px}.tag{display:none}
-.theme-toggle{display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid var(--line);border-radius:50px;background:var(--panel);font-size:13px;font-weight:600;transition:background .3s,transform .2s}.theme-toggle:hover{transform:translateY(-2px)}#theme-icon{font-size:20px;line-height:1}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:end;gap:36px;padding:55px 0 34px}
-h1{font-size:clamp(36px,4.7vw,72px);line-height:.98;letter-spacing:-.055em;margin:0 0 16px;font-weight:800}h1 span{color:var(--muted)}
-.intro{color:var(--muted);max-width:510px;margin:0;line-height:1.5;font-size:15px}
-.search-wrap{width:100%;margin-bottom:3px}.search-box{display:flex;align-items:center;gap:13px;padding:8px 8px 8px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:background .3s,border .3s}.search-box:focus-within{border-color:var(--text)}.search-box svg{width:21px;flex:none;color:var(--muted)}input{width:100%;min-width:0;flex:1;background:none;border:0;color:var(--text);outline:none;padding:11px 0}input:focus-visible{outline:none}input::placeholder{color:var(--muted)}
-.search-box button,.load-more,.watch-button,.feature-button{border:0;background:var(--action);color:var(--action-text);border-radius:8px;padding:13px 20px;font-weight:700;transition:opacity .2s,transform .2s}.search-box button:hover,.load-more:hover,.watch-button:hover,.feature-button:hover{opacity:.8;transform:translateY(-1px)}
-.feature{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;min-height:350px;display:flex;align-items:flex-end;background:#252525;color:#fff;margin-bottom:44px;box-shadow:var(--shadow);animation:reveal .55s both}
-.feature-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;z-index:-3}.feature:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.91),rgba(0,0,0,.52) 46%,rgba(0,0,0,.04) 100%),linear-gradient(0deg,#0009,transparent 65%);z-index:-2}
-.feature-copy{padding:42px;width:min(620px,67%)}.feature-kicker{font-size:12px;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:#ddd;margin:0 0 13px}.feature h2{font-size:clamp(30px,4vw,55px);line-height:1.02;letter-spacing:-.04em;margin:0 0 12px}.feature-description{color:#e2e2e2;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:12px 0 20px}.feature-button{background:#fff;color:#161616}
-.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:14px}.section-head h2{margin:0;font-size:25px;letter-spacing:-.045em}#result-count{font-size:13px;color:var(--muted);text-align:right}
+.brand-mark{
+width:37px;height:37px;display:grid;place-items:center;
+background:var(--action);color:var(--action-text);border-radius:11px
+}
+.brand-mark svg{width:21px;height:21px;stroke:currentColor}
+.header-actions{display:flex;align-items:center;gap:18px}
+.theme-toggle{
+display:flex;align-items:center;gap:9px;padding:10px 15px;
+border:1px solid var(--line);border-radius:50px;
+background:var(--panel);font-size:13px;font-weight:600
+}
+#theme-icon{font-size:20px}
+.hero{
+display:grid;grid-template-columns:1.05fr .95fr;
+align-items:end;gap:36px;padding:55px 0 34px
+}
+h1{font-size:clamp(36px,4.7vw,72px);line-height:.98;letter-spacing:-.055em;margin:0 0 16px;font-weight:800}
+h1 span{color:var(--muted)}
+.intro{color:var(--muted);max-width:510px;margin:0;line-height:1.5}
+.search-wrap{width:100%;margin-bottom:3px}
+.search-box{
+display:flex;align-items:center;gap:13px;padding:8px 8px 8px 18px;
+background:var(--panel);border:1px solid var(--line);border-radius:12px
+}
+.search-box svg{width:21px;flex:none;color:var(--muted)}
+input{width:100%;min-width:0;flex:1;background:none;border:0;color:var(--text);outline:none;padding:11px 0}
+input::placeholder{color:var(--muted)}
+.search-box button,.load-more,.watch-button,.feature-button{
+border:0;background:var(--action);color:var(--action-text);
+border-radius:8px;padding:13px 20px;font-weight:700
+}
+.feature{
+position:relative;isolation:isolate;overflow:hidden;border-radius:20px;
+min-height:350px;display:flex;align-items:flex-end;
+background:#252525;color:#fff;margin-bottom:44px;
+box-shadow:0 24px 80px #0001
+}
+.feature-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;z-index:-3}
+.feature:after{
+content:"";position:absolute;inset:0;
+background:linear-gradient(90deg,rgba(0,0,0,.91),rgba(0,0,0,.52) 46%,rgba(0,0,0,.04)),linear-gradient(0deg,#0009,transparent 65%);
+z-index:-2
+}
+.feature-copy{padding:42px;width:min(620px,67%)}
+.feature-kicker{font-size:12px;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:#ddd}
+.feature h2{font-size:clamp(30px,4vw,55px);line-height:1.02;letter-spacing:-.04em;margin:0 0 12px}
+.feature-description{color:#e2e2e2;line-height:1.5;margin:12px 0 20px}
+.feature-button{background:#fff;color:#161616}
+.section-head{
+display:flex;align-items:baseline;justify-content:space-between;
+gap:16px;margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:14px
+}
+.section-head h2{margin:0;font-size:25px;letter-spacing:-.045em}
+#result-count{font-size:13px;color:var(--muted);text-align:right}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:29px 17px}
-.movie{min-width:0;text-align:left;background:none;border:none;padding:0;display:block;animation:reveal .48s both;animation-delay:var(--delay,0ms);border-radius:10px}
-.poster-wrap{position:relative;aspect-ratio:2/3;background:var(--soft);border-radius:10px;overflow:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .3s}.poster{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}.movie:hover .poster-wrap,.movie:focus-visible .poster-wrap{transform:translateY(-5px);box-shadow:0 12px 32px #0003}.movie:hover .poster{transform:scale(1.045)}.poster-placeholder{display:grid;height:100%;place-items:center;font-size:24px;color:var(--muted)}
-.rating{position:absolute;top:10px;right:10px;color:#fff;background:#151515cc;backdrop-filter:blur(8px);padding:6px 8px;border-radius:6px;font-size:12px;font-weight:700}.poster-action{position:absolute;bottom:10px;right:10px;display:grid;place-items:center;width:34px;height:34px;background:#fff;color:#161616;border-radius:50%;font-size:22px;opacity:0;transform:translateY(7px);transition:opacity .2s,transform .2s}.movie:hover .poster-action,.movie:focus-visible .poster-action{opacity:1;transform:none}.movie-title{display:block;font-size:14px;font-weight:700;line-height:1.25;margin:11px 0 4px;overflow-wrap:anywhere}.movie-year{display:block;color:var(--muted);font-size:12px}
-.state{text-align:center;color:var(--muted);padding:70px 20px}.state strong{display:block;color:var(--text);margin-bottom:8px}.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--text);border-radius:50%;margin:0 auto 15px;animation:spin .85s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes reveal{from{opacity:0;translate:0 13px}to{opacity:1;translate:0 0}}
-.more-row{display:flex;justify-content:center;padding:35px 0 52px}.load-more{background:var(--panel);color:var(--text);border:1px solid var(--line)}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}
-.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:28px;background:#121212a8;backdrop-filter:blur(9px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s,visibility .32s}.modal.open{opacity:1;visibility:visible;pointer-events:auto}
-.player{width:min(1040px,100%);background:var(--panel);color:var(--text);border-radius:20px;box-shadow:0 25px 100px #0006;max-height:calc(100dvh - 56px);overflow:auto;overscroll-behavior:contain}
-.player-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;gap:15px}.player-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.close{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:25px;line-height:1;transition:transform .2s}.close:hover{transform:rotate(8deg) scale(1.08)}
-.frame-wrap{aspect-ratio:16/9;background:#000}iframe{width:100%;height:100%;display:block;border:0}.player-note{padding:13px 20px;color:var(--muted);font-size:12px}
-.details-panel{width:min(920px,100%);position:relative;scrollbar-width:thin}.details-panel>.player-head{position:absolute;inset:12px 12px auto auto;z-index:3;padding:0}.details-panel .player-title{display:none}.details-panel .close{background:#141414c9;color:white;border:1px solid #ffffff50;backdrop-filter:blur(8px)}
-.detail-art{height:clamp(215px,33vw,385px);position:relative;isolation:isolate;background:var(--soft);overflow:hidden}.detail-art img{width:100%;height:100%;object-fit:cover;object-position:center 35%;position:absolute;z-index:-2}.detail-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--panel),transparent 74%)}
-.details-content{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:28px;padding:0 32px 28px;margin-top:-72px;z-index:1}.details-poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--soft);border-radius:10px;box-shadow:0 10px 24px #0004}.details-content:has(.details-poster[hidden]){grid-template-columns:1fr}.details-copy{padding-top:38px;min-width:0}.details-copy h2{font-size:clamp(26px,4vw,44px);line-height:1.04;letter-spacing:-.04em;margin:0 0 13px}.details-meta{font-size:13px;line-height:1.6;color:var(--muted);font-weight:700;margin-bottom:10px}.details-overview{line-height:1.65;font-size:15px;margin:0 0 18px;color:var(--text)}.detail-line{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted);margin:7px 0}.detail-line strong{color:var(--text);font-weight:600}.watch-button{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0;padding:13px 20px}
-.cast-section{padding:25px 32px 34px;border-top:1px solid var(--line)}.cast-section h3{margin:0 0 18px;font-size:20px;letter-spacing:-.025em}.cast-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 14px;color:var(--muted);font-size:13px}.cast-card{min-width:0;animation:reveal .4s both}.cast-portrait{position:relative;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:var(--soft);font-size:24px;font-weight:700}.cast-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}.cast-card:hover img{transform:scale(1.06)}.cast-card strong,.cast-card span{display:block;overflow-wrap:anywhere;line-height:1.35}.cast-card strong{font-size:13px;color:var(--text);margin-top:9px}.cast-card span{font-size:12px;margin-top:3px}
-.transition-poster{position:fixed;z-index:40;pointer-events:none;object-fit:cover;box-shadow:0 16px 55px #0005;transform-origin:top left;margin:0}
+.movie{min-width:0;text-align:left;background:none;border:none;padding:0;display:block;border-radius:10px}
+.poster-wrap{
+position:relative;aspect-ratio:2/3;background:var(--soft);
+border-radius:10px;overflow:hidden;transition:transform .32s,box-shadow .3s
+}
+.poster{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}
+.movie:hover .poster-wrap{transform:translateY(-5px);box-shadow:0 12px 32px #0003}
+.movie:hover .poster{transform:scale(1.045)}
+.poster-placeholder{display:grid;height:100%;place-items:center;font-size:24px;color:var(--muted)}
+.rating{
+position:absolute;top:10px;right:10px;color:#fff;background:#151515cc;
+padding:6px 8px;border-radius:6px;font-size:12px;font-weight:700
+}
+.poster-action{
+position:absolute;bottom:10px;right:10px;display:grid;place-items:center;
+width:34px;height:34px;background:#fff;color:#161616;border-radius:50%;
+font-size:22px;opacity:0;transition:opacity .2s
+}
+.movie:hover .poster-action{opacity:1}
+.movie-title{display:block;font-size:14px;font-weight:700;line-height:1.25;margin:11px 0 4px;overflow-wrap:anywhere}
+.movie-year{display:block;color:var(--muted);font-size:12px}
+.state{text-align:center;color:var(--muted);padding:70px 20px}
+.state strong{display:block;color:var(--text);margin-bottom:8px}
+.spinner{
+width:28px;height:28px;border:3px solid var(--line);
+border-top-color:var(--text);border-radius:50%;
+margin:0 auto 15px;animation:spin .85s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.more-row{display:flex;justify-content:center;padding:35px 0 52px}
+.load-more{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}
+
+/* MODALES */
+.modal{
+position:fixed;inset:0;z-index:20;display:flex;
+align-items:center;justify-content:center;padding:28px;
+background:#121212a8;backdrop-filter:blur(9px);
+opacity:0;visibility:hidden;pointer-events:none;
+transition:opacity .32s,visibility .32s
+}
+.modal.open{opacity:1;visibility:visible;pointer-events:auto}
+.player{
+width:min(1040px,100%);background:var(--panel);color:var(--text);
+border-radius:20px;max-height:calc(100dvh - 56px);
+overflow:auto;overscroll-behavior:contain
+}
+.player-head{
+display:flex;align-items:center;justify-content:space-between;
+padding:15px 20px;gap:15px
+}
+.player-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.close{
+display:grid;place-items:center;width:40px;height:40px;
+border-radius:50%;border:1px solid var(--line);
+background:var(--panel);color:var(--text);font-size:25px
+}
+.frame-wrap{aspect-ratio:16/9;background:#000}
+iframe{width:100%;height:100%;display:block;border:0}
+.player-note{padding:13px 20px;color:var(--muted);font-size:12px}
+
+/* FICHA DE PELÍCULA */
+.details-panel{width:min(920px,100%);position:relative}
+.details-panel>.player-head{position:absolute;inset:12px 12px auto auto;z-index:3;padding:0}
+.details-panel .player-title{display:none}
+.details-panel .close{background:#141414c9;color:white;border:1px solid #ffffff50}
+.detail-art{height:clamp(215px,33vw,385px);position:relative;background:var(--soft);overflow:hidden}
+.detail-art img{width:100%;height:100%;object-fit:cover;position:absolute}
+.detail-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--panel),transparent 74%)}
+.details-content{
+position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);
+align-items:start;gap:28px;padding:0 32px 28px;margin-top:-72px;z-index:1
+}
+.details-poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--soft);border-radius:10px}
+.details-copy{padding-top:38px;min-width:0}
+.details-copy h2{font-size:clamp(26px,4vw,44px);line-height:1.04;letter-spacing:-.04em;margin:0 0 13px}
+.details-meta{font-size:13px;line-height:1.6;color:var(--muted);font-weight:700;margin-bottom:10px}
+.details-overview{line-height:1.65;font-size:15px;margin:0 0 18px}
+.detail-line{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted);margin:7px 0}
+.detail-line strong{color:var(--text);font-weight:600}
+.watch-button{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0;padding:13px 20px}
+.cast-section{padding:25px 32px 34px;border-top:1px solid var(--line)}
+.cast-section h3{margin:0 0 18px;font-size:20px}
+.cast-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 14px;color:var(--muted);font-size:13px}
+.cast-card{min-width:0}
+.cast-portrait{position:relative;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:var(--soft);font-size:24px;font-weight:700}
+.cast-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cast-card strong,.cast-card span{display:block;overflow-wrap:anywhere;line-height:1.35}
+.cast-card strong{font-size:13px;color:var(--text);margin-top:9px}
+.cast-card span{font-size:12px;margin-top:3px}
+
+/* PANTALLA COMPLETA PARA TV BOX */
+#player-modal:fullscreen{
+width:100vw;height:100vh;max-width:none;max-height:none;
+padding:0;margin:0;border:0;border-radius:0;
+background:#000;display:flex;align-items:stretch;justify-content:stretch;
+}
+#player-modal:fullscreen .player{
+width:100%;height:100%;max-width:none;max-height:none;
+border-radius:0;background:#000;display:flex;flex-direction:column;overflow:hidden
+}
+#player-modal:fullscreen .player-head,
+#player-modal:fullscreen .player-note{display:none!important}
+#player-modal:fullscreen .frame-wrap{
+flex:1;width:100%;height:100%;min-height:0;aspect-ratio:auto
+}
+#player-modal:fullscreen iframe{width:100%;height:100%}
+
+/* Compatibilidad con navegadores WebKit */
+#player-modal:-webkit-full-screen{
+width:100%;height:100%;padding:0;background:#000
+}
+#player-modal:-webkit-full-screen .player{
+width:100%;height:100%;max-width:none;max-height:none;
+border-radius:0;background:#000;display:flex;flex-direction:column
+}
+#player-modal:-webkit-full-screen .player-head,
+#player-modal:-webkit-full-screen .player-note{display:none}
+#player-modal:-webkit-full-screen .frame-wrap{
+flex:1;aspect-ratio:auto;min-height:0
+}
+
 @media(max-width:1100px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:850px){.shell{width:calc(100% - 48px)}.hero{grid-template-columns:1fr;gap:23px;padding:36px 0 26px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.feature-copy{width:80%;padding:28px}.feature{min-height:300px}}
-@media(max-width:600px){.shell{width:calc(100% - 32px)}header{height:70px}.brand{font-size:21px}.brand-mark{width:32px;height:32px}.theme-toggle{padding:8px 12px}.hero{padding:30px 0 22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 12px}.section-head h2{font-size:21px}.feature{min-height:280px;margin-bottom:30px;border-radius:14px}.feature-copy{width:100%;padding:24px}.feature:after{background:linear-gradient(0deg,#000e,transparent 120%),linear-gradient(90deg,#0008,transparent)}.feature-description{-webkit-line-clamp:2}.modal{padding:8px}.player{border-radius:14px;max-height:calc(100dvh - 16px)}.detail-art{height:225px}.details-content{grid-template-columns:88px minmax(0,1fr);gap:14px;padding:0 17px 22px;margin-top:-48px}.details-copy{padding-top:20px}.details-copy h2{font-size:26px}.details-overview{font-size:13px}.cast-section{padding:20px 17px}.cast-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.watch-button{font-size:13px;padding:12px 14px}.poster-action{display:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:850px){
+.shell{width:calc(100% - 48px)}
+.hero{grid-template-columns:1fr;gap:23px;padding:36px 0 26px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.feature-copy{width:80%;padding:28px}
+.feature{min-height:300px}
+}
+@media(max-width:600px){
+.shell{width:calc(100% - 32px)}
+header{height:70px}
+.brand{font-size:21px}
+.brand-mark{width:32px;height:32px}
+.theme-toggle{padding:8px 12px}
+.hero{padding:30px 0 22px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 12px}
+.section-head h2{font-size:21px}
+.feature{min-height:280px;margin-bottom:30px;border-radius:14px}
+.feature-copy{width:100%;padding:24px}
+.feature:after{background:linear-gradient(0deg,#000e,transparent 120%),linear-gradient(90deg,#0008,transparent)}
+.modal{padding:8px}
+.player{border-radius:14px;max-height:calc(100dvh - 16px)}
+.detail-art{height:225px}
+.details-content{grid-template-columns:88px minmax(0,1fr);gap:14px;padding:0 17px 22px;margin-top:-48px}
+.details-copy{padding-top:20px}
+.details-copy h2{font-size:26px}
+.details-overview{font-size:13px}
+.cast-section{padding:20px 17px}
+.cast-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+.watch-button{font-size:13px;padding:12px 14px}
+.poster-action{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v4m5-4v4m5-4v4M7 16h.01M12 16h.01M17 16h.01"/></svg>
-        </div>
-        CineScope
-      </div>
-      <div class="header-actions"><div class="tag">Tu próxima película empieza aquí</div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activar modo oscuro" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Oscuro</span></button></div>
-    </header>
+<div class="shell">
+<header>
+<div class="brand">
+<div class="brand-mark" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="4" width="18" height="16" rx="3"/>
+<path d="M7 4v4m5-4v4m5-4v4M7 16h.01M12 16h.01M17 16h.01"/>
+</svg>
+</div>
+CineScope
+</div>
+<div class="header-actions">
+<button class="theme-toggle" id="theme-toggle" type="button">
+<span id="theme-icon">☾</span><span id="theme-label">Oscuro</span>
+</button>
+</div>
+</header>
 
-    <main>
-      <section class="hero">
-        
-        <h1>Tu próxima<br><span>gran película.</span></h1>
-        <p class="intro">Explora el cine, descubre nuevas historias y encuentra tu próxima favorita.</p>
-        <form class="search-wrap" id="search-form">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="query" type="search" placeholder="Busca por título de película..." autocomplete="off" aria-label="Buscar películas">
-            <button type="submit" id="search-button">Buscar</button>
-          </div>
-        </form>
-      </section>
+<main>
+<section class="hero">
+<div>
+<h1>Tu próxima<br><span>gran película.</span></h1>
+<p class="intro">Explora el cine, descubre nuevas historias y encuentra tu próxima favorita.</p>
+</div>
+<form class="search-wrap" id="search-form">
+<div class="search-box">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+</svg>
+<input id="query" type="search" placeholder="Busca por título de película..." autocomplete="off">
+<button type="submit">Buscar</button>
+</div>
+</form>
+</section>
 
-      <section class="feature" id="feature" hidden aria-label="Película destacada">
-        <img class="feature-art" id="feature-art" alt="">
-        <div class="feature-copy"><p class="feature-kicker">Destacada</p><h2 id="feature-title"></h2><p class="feature-description" id="feature-overview"></p><button class="feature-button" id="feature-button" type="button">Ver ficha <span aria-hidden="true">↗</span></button></div>
-      </section>
-      <section aria-live="polite">
-        <div class="section-head">
-          <h2 id="section-title">Películas populares</h2>
-          <span id="result-count"></span>
-        </div>
-        <div id="results" class="grid"></div>
-        <div id="state" class="state" hidden></div>
-        <div class="more-row" id="more-row" hidden><button class="load-more" id="load-more">Cargar más</button></div>
-      </section>
-    </main>
-    <footer>Información y pósteres proporcionados por TMDB. CineScope es un proyecto independiente.</footer>
-  </div>
+<section class="feature" id="feature" hidden>
+<img class="feature-art" id="feature-art" alt="">
+<div class="feature-copy">
+<p class="feature-kicker">Destacada</p>
+<h2 id="feature-title"></h2>
+<p class="feature-description" id="feature-overview"></p>
+<button class="feature-button" id="feature-button">Ver ficha ↗</button>
+</div>
+</section>
 
-  <div class="modal" id="details-modal" role="dialog" aria-modal="true" aria-labelledby="details-title">
-    <div class="player details-panel">
-      <div class="player-head">
-        <div class="player-title" id="details-heading">Información de la película</div>
-        <button class="close" id="close-details" aria-label="Cerrar información">×</button>
-      </div>
-      <div class="detail-art"><img id="detail-backdrop" alt=""></div>
-      <div class="details-content">
-        <img id="details-poster" class="details-poster" alt="">
-        <div class="details-copy">
-          <h2 id="details-title"></h2>
-          <div class="details-meta" id="details-year"></div>
-          <p class="details-overview" id="details-overview"></p>
-          <div class="detail-line"><span>Géneros</span><strong id="details-genres">Consultando…</strong></div>
-          <div class="detail-line"><span>Director</span><strong id="details-director">Consultando…</strong></div>
-          
-          <button class="watch-button" id="watch-movie">▶ Ver película</button>
-        </div>
-      </div>
-      <section class="cast-section"><h3>Reparto principal</h3><div id="details-cast" class="cast-grid" aria-live="polite">Consultando…</div></section>
-    </div>
-  </div>
+<section aria-live="polite">
+<div class="section-head">
+<h2 id="section-title">Películas populares</h2>
+<span id="result-count"></span>
+</div>
+<div id="results" class="grid"></div>
+<div id="state" class="state" hidden></div>
+<div class="more-row" id="more-row" hidden>
+<button class="load-more" id="load-more">Cargar más</button>
+</div>
+</section>
+</main>
+<footer>Información y pósteres proporcionados por TMDB. CineScope es un proyecto independiente.</footer>
+</div>
 
-  <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Reproductor de película">
-    <div class="player">
-      <div class="player-head">
-        <div class="player-title" id="player-title">Reproduciendo</div>
-        <button class="close" id="close-player" aria-label="Cerrar reproductor">×</button>
-      </div>
-      <div class="frame-wrap"><iframe id="player-frame" title="Reproductor de película" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
-      <div class="player-note">El reproductor se carga desde un servicio externo.</div>
-    </div>
-  </div>
+<!-- FICHA -->
+<div class="modal" id="details-modal" role="dialog" aria-modal="true">
+<div class="player details-panel">
+<div class="player-head">
+<div class="player-title">Información de la película</div>
+<button class="close" id="close-details" aria-label="Cerrar">×</button>
+</div>
+<div class="detail-art"><img id="detail-backdrop" alt=""></div>
+<div class="details-content">
+<img id="details-poster" class="details-poster" alt="">
+<div class="details-copy">
+<h2 id="details-title"></h2>
+<div class="details-meta" id="details-year"></div>
+<p class="details-overview" id="details-overview"></p>
+<div class="detail-line"><span>Géneros</span><strong id="details-genres">Consultando…</strong></div>
+<div class="detail-line"><span>Director</span><strong id="details-director">Consultando…</strong></div>
+<button class="watch-button" id="watch-movie">▶ Ver película</button>
+</div>
+</div>
+<section class="cast-section">
+<h3>Reparto principal</h3>
+<div id="details-cast" class="cast-grid">Consultando…</div>
+</section>
+</div>
+</div>
 
-  <script>
-    // Esta clave se envía desde el navegador y será visible para cualquier visitante.
-    const TMDB_API_KEY = "b60c8fb1893bba0f1380297e7a40257e";
-    const API_BASE = "https://api.themoviedb.org/3";
-    const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+<!-- REPRODUCTOR -->
+<div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Reproductor de película">
+<div class="player">
+<div class="player-head">
+<div class="player-title" id="player-title">Reproduciendo</div>
+<button class="close" id="close-player" aria-label="Cerrar reproductor">×</button>
+</div>
+<div class="frame-wrap">
+<iframe id="player-frame"
+title="Reproductor de película"
+allow="autoplay; fullscreen; picture-in-picture"
+allowfullscreen
+webkitallowfullscreen
+mozallowfullscreen
+referrerpolicy="no-referrer"></iframe>
+</div>
+<div class="player-note">Reproductor externo de Vidarium.</div>
+</div>
+</div>
 
-    const form = document.getElementById("search-form");
-    const queryInput = document.getElementById("query");
-    const resultsEl = document.getElementById("results");
-    const stateEl = document.getElementById("state");
-    const countEl = document.getElementById("result-count");
-    const titleEl = document.getElementById("section-title");
-    const moreRow = document.getElementById("more-row");
-    const moreButton = document.getElementById("load-more");
-    const detailsModal = document.getElementById("details-modal");
-    const playerModal = document.getElementById("player-modal");
-    const frame = document.getElementById("player-frame");
-    const playerTitle = document.getElementById("player-title");
-    let selectedMovie = null, originCard = null, detailRequest = 0, posterFlight = null;
-    const panel = detailsModal.querySelector(".details-panel");
-    const detailPoster = document.getElementById("details-poster");
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const feature = document.getElementById("feature");
-    function setFeatured(movies) {
-      const movie = movies.find(m => m.backdrop_path && m.poster_path);
-      feature.hidden = !movie;
-      if (!movie) return;
-      const image = document.getElementById("feature-art");
-      image.src = "https://image.tmdb.org/t/p/w1280" + movie.backdrop_path;
-      document.getElementById("feature-title").textContent = movie.title;
-      document.getElementById("feature-overview").textContent = movie.overview || "";
-      document.getElementById("feature-button").onclick = event => openPlayer(movie, event.currentTarget);
-    }
-    function stopFlight() {
-      if (posterFlight) { posterFlight.cancel(); posterFlight = null; }
-      document.querySelectorAll(".transition-poster").forEach(el => el.remove());
-      detailPoster.style.visibility = "";
-    }
-    function flyPoster(from, to, src, done) {
-      if (reduceMotion.matches || !from || !to || !src || !Element.prototype.animate) { done?.(); return; }
-      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-      if (!a.width || !b.width || a.bottom < 0 || a.top > innerHeight || b.bottom < 0 || b.top > innerHeight) { done?.(); return; }
-      stopFlight();
-      const clone = document.createElement("img"); clone.className = "transition-poster"; clone.src = src; clone.alt = "";
-      Object.assign(clone.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",borderRadius:"10px"});
-      document.body.append(clone);
-      detailPoster.style.visibility = "hidden";
-      const animation = clone.animate([{transform:"translate(0,0) scale(1,1)",opacity:1},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width},${b.height/a.height})`,opacity:1}],{duration:420,easing:"cubic-bezier(.22,.75,.22,1)",fill:"forwards"});
-      posterFlight=animation;
-      animation.onfinish=()=>{if(posterFlight!==animation)return;stopFlight();done?.();};
-    }
+<script>
+const TMDB_API_KEY = "b60c8fb1893bba0f1380297e7a40257e";
+const API_BASE = "https://api.themoviedb.org/3";
+const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 
-    let currentQuery = "";
-    let currentPage = 1;
-    let totalPages = 1;
-    let requestToken = 0;
+const form = document.getElementById("search-form");
+const queryInput = document.getElementById("query");
+const resultsEl = document.getElementById("results");
+const stateEl = document.getElementById("state");
+const countEl = document.getElementById("result-count");
+const titleEl = document.getElementById("section-title");
+const moreRow = document.getElementById("more-row");
+const moreButton = document.getElementById("load-more");
+const detailsModal = document.getElementById("details-modal");
+const playerModal = document.getElementById("player-modal");
+const frame = document.getElementById("player-frame");
+const playerTitle = document.getElementById("player-title");
 
-    function showState(title, message, loading = false) {
-      stateEl.hidden = false;
-      stateEl.innerHTML = "";
-      if (loading) {
-        const spinner = document.createElement("div");
-        spinner.className = "spinner";
-        stateEl.append(spinner);
-      }
-      const strong = document.createElement("strong");
-      strong.textContent = title;
-      const detail = document.createElement("div");
-      detail.textContent = message;
-      stateEl.append(strong, detail);
-    }
+let selectedMovie = null;
+let originCard = null;
+let detailRequest = 0;
+let currentQuery = "";
+let currentPage = 1;
+let totalPages = 1;
+let requestToken = 0;
 
-    function clearState() {
-      stateEl.hidden = true;
-      stateEl.textContent = "";
-    }
+const feature = document.getElementById("feature");
+const panel = detailsModal.querySelector(".details-panel");
+const detailPoster = document.getElementById("details-poster");
 
-    async function fetchMovies({ append = false } = {}) {
-      const token = ++requestToken;
-      const query = currentQuery.trim();
-      const page = append ? currentPage + 1 : 1;
-      if (!append) {
-        resultsEl.replaceChildren();
-        feature.hidden = true;
-        countEl.textContent = "";
-        moreRow.hidden = true;
-        showState("Buscando películas…", "Un momento, estamos preparando los resultados.", true);
-      } else {
-        moreButton.disabled = true;
-        moreButton.textContent = "Cargando…";
-      }
+function setFeatured(movies) {
+const movie = movies.find(m => m.backdrop_path && m.poster_path);
+feature.hidden = !movie;
+if (!movie) return;
 
-      try {
-        const endpoint = query
-          ? `${API_BASE}/search/movie`
-          : `${API_BASE}/movie/popular`;
-        const params = new URLSearchParams({
-          api_key: TMDB_API_KEY, language: "es-ES", page: String(page)
-        });
-        if (query) params.set("query", query);
+document.getElementById("feature-art").src =
+"https://image.tmdb.org/t/p/w1280" + movie.backdrop_path;
+document.getElementById("feature-title").textContent = movie.title;
+document.getElementById("feature-overview").textContent = movie.overview || "";
+document.getElementById("feature-button").onclick =
+() => openDetails(movie, document.getElementById("feature-button"));
+}
 
-        const response = await fetch(`${endpoint}?${params}`);
-        if (!response.ok) {
-          let detail = `TMDB respondió con el error ${response.status}.`;
-          if (response.status === 401) {
-            detail = "TMDB ha rechazado la API key. Comprueba que sea la clave API v3 (no el token de lectura API v4) y que esté activa.";
-          } else if (response.status === 429) {
-            detail = "Se han realizado demasiadas búsquedas seguidas. Espera un momento y vuelve a intentarlo.";
-          }
-          throw new Error(detail);
-        }
-        const data = await response.json();
-        if (token !== requestToken) return;
+function showState(title, message, loading = false) {
+stateEl.hidden = false;
+stateEl.replaceChildren();
 
-        const movies = (data.results || []).filter(movie => movie.id && movie.title);
-        currentPage = data.page || page;
-        totalPages = Math.min(data.total_pages || 1, 500);
-        if (!append) resultsEl.replaceChildren();
+if (loading) {
+const spinner = document.createElement("div");
+spinner.className = "spinner";
+stateEl.append(spinner);
+}
+const strong = document.createElement("strong");
+strong.textContent = title;
+const detail = document.createElement("div");
+detail.textContent = message;
+stateEl.append(strong, detail);
+}
 
-        if (!movies.length && !append) {
-          showState("No encontramos resultados", "Prueba con otro título o revisa cómo lo has escrito.");
-          return;
-        }
+function clearState() {
+stateEl.hidden = true;
+stateEl.textContent = "";
+}
 
-        clearState();
-        if (!append && !query) setFeatured(movies);
-        movies.forEach((movie, index) => { const card = createMovieCard(movie); card.style.setProperty('--delay', `${Math.min(index, 12) * 35}ms`); resultsEl.append(card); });
-        countEl.textContent = data.total_results
-          ? `${Number(data.total_results).toLocaleString("es-ES")} resultados`
-          : "";
-        moreRow.hidden = currentPage >= totalPages;
-      } catch (error) {
-        if (token !== requestToken) return;
-        if (!append) resultsEl.replaceChildren();
-        showState("No se pudo completar la búsqueda", error.message || "Comprueba tu conexión e inténtalo de nuevo.");
-        moreRow.hidden = true;
-      } finally {
-        if (token === requestToken) {
-          moreButton.disabled = false;
-          moreButton.textContent = "Cargar más";
-        }
-      }
-    }
+async function fetchMovies({append = false} = {}) {
+const token = ++requestToken;
+const query = currentQuery.trim();
+const page = append ? currentPage + 1 : 1;
 
-    function createMovieCard(movie) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "movie";
-      button.setAttribute("aria-label", `Abrir ${movie.title}`);
+if (!append) {
+resultsEl.replaceChildren();
+feature.hidden = true;
+countEl.textContent = "";
+moreRow.hidden = true;
+showState("Buscando películas…", "Un momento, estamos preparando los resultados.", true);
+} else {
+moreButton.disabled = true;
+moreButton.textContent = "Cargando…";
+}
 
-      const posterWrap = document.createElement("div");
-      posterWrap.className = "poster-wrap";
-      if (movie.poster_path) {
-        const img = document.createElement("img");
-        img.className = "poster";
-        img.loading = "lazy";
-        img.alt = `Póster de ${movie.title}`;
-        img.src = IMAGE_BASE + movie.poster_path;
-        img.onerror = () => img.remove();
-        posterWrap.append(img);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "poster-placeholder";
-        placeholder.textContent = "🎬";
-        posterWrap.append(placeholder);
-      }
+try {
+const endpoint = query ? `${API_BASE}/search/movie` : `${API_BASE}/movie/popular`;
+const params = new URLSearchParams({
+api_key: TMDB_API_KEY,
+language: "es-ES",
+page: String(page)
+});
+if (query) params.set("query", query);
 
-      if (Number.isFinite(movie.vote_average) && movie.vote_average > 0) {
-        const rating = document.createElement("span");
-        rating.className = "rating";
-        rating.textContent = `★ ${movie.vote_average.toFixed(1)}`;
-        posterWrap.append(rating);
-      }
+const response = await fetch(`${endpoint}?${params}`);
+if (!response.ok) {
+let detail = `TMDB respondió con el error ${response.status}.`;
+if (response.status === 401) detail = "TMDB ha rechazado la API key. Comprueba que sea válida.";
+if (response.status === 429) detail = "Demasiadas búsquedas. Espera un momento.";
+throw new Error(detail);
+}
 
-      const name = document.createElement("span");
-      name.className = "movie-title";
-      name.textContent = movie.title;
+const data = await response.json();
+if (token !== requestToken) return;
 
-      const year = document.createElement("span");
-      year.className = "movie-year";
-      year.textContent = movie.release_date ? movie.release_date.slice(0, 4) : "Año desconocido";
+const movies = (data.results || []).filter(movie => movie.id && movie.title);
+currentPage = data.page || page;
+totalPages = Math.min(data.total_pages || 1, 500);
 
-      const action = document.createElement("span"); action.className = "poster-action"; action.textContent = "↗"; action.setAttribute("aria-hidden","true"); posterWrap.append(action);
-      button.append(posterWrap, name, year);
-      button.addEventListener("click", () => openPlayer(movie, button));
-      return button;
-    }
+if (!append) resultsEl.replaceChildren();
 
-    async function openPlayer(movie, trigger) {
-      stopFlight();
-      const token = ++detailRequest;
-      selectedMovie = movie; originCard = trigger;
-      document.getElementById("details-title").textContent = movie.title;
-      document.getElementById("details-heading").textContent = "Detalles de la película";
-      document.getElementById("details-year").textContent =
-        movie.release_date ? `${movie.release_date.slice(0, 4)} · ★ ${movie.vote_average > 0 ? movie.vote_average.toFixed(1) + "/10" : "Sin valorar"}` : "AÑO NO DISPONIBLE";
-      document.getElementById("details-overview").textContent =
-        movie.overview || "No hay sinopsis disponible en español.";
-      const poster = document.getElementById("details-poster");
-      if (movie.poster_path) { poster.src = IMAGE_BASE + movie.poster_path; poster.hidden = false; }
-      else { poster.removeAttribute("src"); poster.hidden = true; }
-      const backdrop = document.getElementById("detail-backdrop");
-      backdrop.hidden = !movie.backdrop_path;
-      if (movie.backdrop_path) backdrop.src = "https://image.tmdb.org/t/p/w1280" + movie.backdrop_path;
-      else backdrop.removeAttribute("src");
-      document.getElementById("details-genres").textContent = "Consultando…";
-      poster.alt = `Póster de ${movie.title}`;
-      document.getElementById("details-director").textContent = "Consultando…";
-      document.getElementById("details-cast").textContent = "Consultando…";
-      detailsModal.classList.add("open");
-      document.body.style.overflow = "hidden";
-      panel.scrollTop = 0;
-      if (!reduceMotion.matches && panel.animate) {
-        panel.animate([{opacity:0},{opacity:1}],{duration:330,easing:"cubic-bezier(.2,.8,.2,1)"});
-      }
-      requestAnimationFrame(()=>{if(token===detailRequest && detailsModal.classList.contains("open")) flyPoster(trigger?.querySelector(".poster-wrap"), detailPoster, movie.poster_path?IMAGE_BASE+movie.poster_path:null);});
-      document.getElementById("close-details").focus();
+if (!movies.length && !append) {
+showState("No encontramos resultados", "Prueba con otro título.");
+return;
+}
 
-      try {
-        const response = await fetch(`${API_BASE}/movie/${encodeURIComponent(movie.id)}?api_key=${encodeURIComponent(TMDB_API_KEY)}&language=es-ES&append_to_response=credits`);
-        if (!response.ok) throw new Error("No se pudieron cargar los créditos");
-        const info = await response.json();
-        if (token !== detailRequest || !selectedMovie || selectedMovie.id !== movie.id) return;
-        const credits = info.credits || {};
-        document.getElementById("details-genres").textContent = (info.genres || []).map(g=>g.name).join(" · ") || "No disponible";
-        if(info.runtime>0) document.getElementById("details-year").textContent += " · " + Math.floor(info.runtime/60) + " h " + info.runtime%60 + " min";
-        const director = (credits.crew || []).find(person => person.job === "Director");
-        document.getElementById("details-director").textContent = director?.name || "No disponible";
-        const cast = (credits.cast || []).slice(0, 12);
-        const castGrid = document.getElementById("details-cast");
-        castGrid.replaceChildren();
-        if (!cast.length) castGrid.textContent = "No disponible";
-        cast.forEach(person => {
-          const card = document.createElement("article"); card.className = "cast-card";
-          const portrait = document.createElement("div"); portrait.className = "cast-portrait";
-          portrait.textContent = (person.name || "?").split(" ").slice(0,2).map(n=>n[0]).join("");
-          if (person.profile_path) {
-            const img = document.createElement("img"); img.src = "https://image.tmdb.org/t/p/w185" + person.profile_path;
-            img.alt = person.name; img.loading = "lazy"; img.onerror = () => img.remove(); portrait.append(img);
-          }
-          const name = document.createElement("strong"); name.textContent = person.name;
-          const role = document.createElement("span"); role.textContent = person.character || "";
-          card.append(portrait,name,role); castGrid.append(card);
-        });
-      } catch {
-        if (token === detailRequest && selectedMovie?.id === movie.id) {
-          document.getElementById("details-genres").textContent = "No disponible";
-          document.getElementById("details-director").textContent = "No disponible";
-          document.getElementById("details-cast").textContent = "No disponible";
-        }
-      }
-    }
+clearState();
+if (!append && !query) setFeatured(movies);
 
-    function showMoviePlayer() {
-      if (!selectedMovie) return;
-      stopFlight(); ++detailRequest;
-      playerTitle.textContent = selectedMovie.title;
-      frame.src = `https://vidarium.st/embed/movie/${encodeURIComponent(selectedMovie.id)}`;
-      detailsModal.classList.remove("open");
-      playerModal.classList.add("open");
-      document.getElementById("close-player").focus();
-    }
+movies.forEach(movie => resultsEl.append(createMovieCard(movie)));
 
-    function closeDetails() {
-      if (!detailsModal.classList.contains("open")) return;
-      stopFlight(); ++detailRequest;
-      const target = originCard?.querySelector(".poster-wrap");
-      flyPoster(detailPoster,target,selectedMovie?.poster_path?IMAGE_BASE+selectedMovie.poster_path:null);
-      detailsModal.classList.remove("open");
-      selectedMovie = null;
-      document.body.style.overflow = "";
-      originCard?.focus({preventScroll:true});
-    }
+countEl.textContent = data.total_results
+? `${Number(data.total_results).toLocaleString("es-ES")} resultados`
+: "";
 
-    function closePlayer() {
-      ++detailRequest; stopFlight();
-      playerModal.classList.remove("open");
-      frame.src = "about:blank";
-      document.body.style.overflow = "";
-      selectedMovie = null; originCard?.focus({preventScroll:true});
-    }
+moreRow.hidden = currentPage >= totalPages;
 
-    function runSearch() {
-      currentQuery = queryInput.value.trim();
-      titleEl.textContent = currentQuery ? `Resultados para “${currentQuery}”` : "Películas populares";
-      fetchMovies();
-    }
+} catch (error) {
+if (token !== requestToken) return;
+if (!append) resultsEl.replaceChildren();
+showState("No se pudo completar la búsqueda", error.message);
+moreRow.hidden = true;
+} finally {
+if (token === requestToken) {
+moreButton.disabled = false;
+moreButton.textContent = "Cargar más";
+}
+}
+}
 
-    // El formulario gestiona tanto el clic en Buscar como el envío con Enter.
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      runSearch();
-    });
+function createMovieCard(movie) {
+const button = document.createElement("button");
+button.type = "button";
+button.className = "movie";
+button.setAttribute("aria-label", `Abrir ${movie.title}`);
 
-    // Respaldo explícito para Enter en el campo de búsqueda.
-    queryInput.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.isComposing) {
-        event.preventDefault();
-        form.requestSubmit();
-      }
-    });
+const posterWrap = document.createElement("div");
+posterWrap.className = "poster-wrap";
 
-    moreButton.addEventListener("click", () => fetchMovies({ append: true }));
-    document.getElementById("watch-movie").addEventListener("click", showMoviePlayer);
-    document.getElementById("close-details").addEventListener("click", closeDetails);
-    document.getElementById("close-player").addEventListener("click", closePlayer);
-    detailsModal.addEventListener("click", event => { if (event.target === detailsModal) closeDetails(); });
-    playerModal.addEventListener("click", event => { if (event.target === playerModal) closePlayer(); });
-    document.addEventListener("keydown", event => {
-      if(event.key === "Tab") {
-        const active = playerModal.classList.contains("open") ? playerModal : detailsModal.classList.contains("open") ? detailsModal : null;
-        if(active) {
-          const elements = [...active.querySelectorAll("button:not(:disabled), iframe, a[href], input")].filter(el=>el.getClientRects().length);
-          if(elements.length && event.shiftKey && document.activeElement===elements[0]) { event.preventDefault(); elements.at(-1).focus(); }
-          else if(elements.length && !event.shiftKey && document.activeElement===elements.at(-1)) {event.preventDefault();elements[0].focus();}
-        }
-      }
-      if (event.key === "Escape" && playerModal.classList.contains("open")) closePlayer();
-      else if (event.key === "Escape" && detailsModal.classList.contains("open")) closeDetails();
-    });
+if (movie.poster_path) {
+const img = document.createElement("img");
+img.className = "poster";
+img.loading = "lazy";
+img.alt = `Póster de ${movie.title}`;
+img.src = IMAGE_BASE + movie.poster_path;
+img.onerror = () => img.remove();
+posterWrap.append(img);
+} else {
+const placeholder = document.createElement("div");
+placeholder.className = "poster-placeholder";
+placeholder.textContent = "🎬";
+posterWrap.append(placeholder);
+}
 
-    const themeButton = document.getElementById('theme-toggle');
-    function applyTheme(theme) {
-      const dark = theme === 'dark';
-      document.documentElement.dataset.theme = theme;
-      themeButton.setAttribute('aria-pressed', String(dark));
-      themeButton.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro');
-      document.getElementById('theme-icon').textContent = dark ? '☀' : '☾';
-      document.getElementById('theme-label').textContent = dark ? 'Claro' : 'Oscuro';
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#101111' : '#f4f4f2';
-    }
-    applyTheme(document.documentElement.dataset.theme || 'light');
-    themeButton.addEventListener('click', () => {
-      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(theme);
-      try { localStorage.setItem('cinescope-theme', theme); } catch {}
-    });
-    fetchMovies();
-  </script>
+if (movie.vote_average > 0) {
+const rating = document.createElement("span");
+rating.className = "rating";
+rating.textContent = `★ ${movie.vote_average.toFixed(1)}`;
+posterWrap.append(rating);
+}
+
+const name = document.createElement("span");
+name.className = "movie-title";
+name.textContent = movie.title;
+
+const year = document.createElement("span");
+year.className = "movie-year";
+year.textContent = movie.release_date
+? movie.release_date.slice(0, 4)
+: "Año desconocido";
+
+const action = document.createElement("span");
+action.className = "poster-action";
+action.textContent = "↗";
+posterWrap.append(action);
+
+button.append(posterWrap, name, year);
+button.addEventListener("click", () => openDetails(movie, button));
+return button;
+}
+
+async function openDetails(movie, trigger) {
+const token = ++detailRequest;
+selectedMovie = movie;
+originCard = trigger;
+
+document.getElementById("details-title").textContent = movie.title;
+document.getElementById("details-year").textContent =
+movie.release_date
+? `${movie.release_date.slice(0,4)} · ★ ${movie.vote_average > 0 ? movie.vote_average.toFixed(1)+"/10" : "Sin valorar"}`
+: "AÑO NO DISPONIBLE";
+
+document.getElementById("details-overview").textContent =
+movie.overview || "No hay sinopsis disponible en español.";
+
+const poster = document.getElementById("details-poster");
+if (movie.poster_path) {
+poster.src = IMAGE_BASE + movie.poster_path;
+poster.hidden = false;
+} else {
+poster.removeAttribute("src");
+poster.hidden = true;
+}
+
+const backdrop = document.getElementById("detail-backdrop");
+if (movie.backdrop_path) {
+backdrop.src = "https://image.tmdb.org/t/p/w1280" + movie.backdrop_path;
+} else {
+backdrop.removeAttribute("src");
+}
+
+document.getElementById("details-genres").textContent = "Consultando…";
+document.getElementById("details-director").textContent = "Consultando…";
+document.getElementById("details-cast").textContent = "Consultando…";
+
+detailsModal.classList.add("open");
+document.body.style.overflow = "hidden";
+panel.scrollTop = 0;
+document.getElementById("close-details").focus();
+
+try {
+const response = await fetch(
+`${API_BASE}/movie/${encodeURIComponent(movie.id)}?api_key=${encodeURIComponent(TMDB_API_KEY)}&language=es-ES&append_to_response=credits`
+);
+if (!response.ok) throw new Error();
+
+const info = await response.json();
+if (token !== detailRequest || selectedMovie?.id !== movie.id) return;
+
+const credits = info.credits || {};
+
+document.getElementById("details-genres").textContent =
+(info.genres || []).map(g => g.name).join(" · ") || "No disponible";
+
+if (info.runtime > 0) {
+document.getElementById("details-year").textContent +=
+" · " + Math.floor(info.runtime / 60) + " h " + info.runtime % 60 + " min";
+}
+
+const director = (credits.crew || []).find(p => p.job === "Director");
+document.getElementById("details-director").textContent =
+director?.name || "No disponible";
+
+const cast = (credits.cast || []).slice(0, 12);
+const castGrid = document.getElementById("details-cast");
+castGrid.replaceChildren();
+
+if (!cast.length) castGrid.textContent = "No disponible";
+
+cast.forEach(person => {
+const card = document.createElement("article");
+card.className = "cast-card";
+
+const portrait = document.createElement("div");
+portrait.className = "cast-portrait";
+portrait.textContent = (person.name || "?").split(" ").slice(0,2).map(n => n[0]).join("");
+
+if (person.profile_path) {
+const img = document.createElement("img");
+img.src = "https://image.tmdb.org/t/p/w185" + person.profile_path;
+img.alt = person.name;
+img.loading = "lazy";
+img.onerror = () => img.remove();
+portrait.append(img);
+}
+
+const name = document.createElement("strong");
+name.textContent = person.name;
+
+const role = document.createElement("span");
+role.textContent = person.character || "";
+
+card.append(portrait, name, role);
+castGrid.append(card);
+});
+
+} catch {
+if (token === detailRequest) {
+document.getElementById("details-genres").textContent = "No disponible";
+document.getElementById("details-director").textContent = "No disponible";
+document.getElementById("details-cast").textContent = "No disponible";
+}
+}
+}
+
+/* CAMBIO PRINCIPAL: ABRIR VIDARIUM A PANTALLA COMPLETA */
+function showMoviePlayer() {
+if (!selectedMovie) return;
+
+++detailRequest;
+const movie = selectedMovie;
+
+playerTitle.textContent = movie.title;
+detailsModal.classList.remove("open");
+playerModal.classList.add("open");
+document.body.style.overflow = "hidden";
+
+/*
+Se solicita pantalla completa directamente desde el clic.
+No se espera a cargar el iframe antes de hacer la solicitud,
+para conservar la autorización del navegador.
+*/
+let fullscreenPromise = null;
+
+if (playerModal.requestFullscreen) {
+try {
+fullscreenPromise = playerModal.requestFullscreen();
+} catch (error) {
+console.warn("Pantalla completa no disponible:", error);
+}
+}
+
+frame.src = `https://vidarium.st/embed/movie/${encodeURIComponent(movie.id)}`;
+
+if (fullscreenPromise && typeof fullscreenPromise.catch === "function") {
+fullscreenPromise.catch(error => {
+console.warn("El navegador no permitió pantalla completa:", error);
+});
+}
+}
+
+function closeDetails() {
+if (!detailsModal.classList.contains("open")) return;
+++detailRequest;
+detailsModal.classList.remove("open");
+selectedMovie = null;
+document.body.style.overflow = "";
+originCard?.focus({preventScroll:true});
+}
+
+function closePlayer() {
+++detailRequest;
+playerModal.classList.remove("open");
+frame.src = "about:blank";
+
+/* Salir también del modo pantalla completa */
+if (document.fullscreenElement === playerModal) {
+document.exitFullscreen().catch(() => {});
+}
+
+document.body.style.overflow = "";
+selectedMovie = null;
+originCard?.focus({preventScroll:true});
+}
+
+function runSearch() {
+currentQuery = queryInput.value.trim();
+titleEl.textContent = currentQuery
+? `Resultados para “${currentQuery}”`
+: "Películas populares";
+fetchMovies();
+}
+
+form.addEventListener("submit", event => {
+event.preventDefault();
+runSearch();
+});
+
+queryInput.addEventListener("keydown", event => {
+if (event.key === "Enter" && !event.isComposing) {
+event.preventDefault();
+form.requestSubmit();
+}
+});
+
+moreButton.addEventListener("click", () => fetchMovies({append:true}));
+document.getElementById("watch-movie").addEventListener("click", showMoviePlayer);
+document.getElementById("close-details").addEventListener("click", closeDetails);
+document.getElementById("close-player").addEventListener("click", closePlayer);
+
+detailsModal.addEventListener("click", event => {
+if (event.target === detailsModal) closeDetails();
+});
+
+playerModal.addEventListener("click", event => {
+if (event.target === playerModal) closePlayer();
+});
+
+document.addEventListener("keydown", event => {
+if (event.key === "Escape") {
+if (playerModal.classList.contains("open")) closePlayer();
+else if (detailsModal.classList.contains("open")) closeDetails();
+}
+});
+
+/* Si el usuario sale de pantalla completa con los controles
+del navegador, el reproductor sigue abierto y puede volver a
+activarse desde el navegador si lo permite. */
+document.addEventListener("fullscreenchange", () => {
+if (!document.fullscreenElement && playerModal.classList.contains("open")) {
+console.log("Se ha salido del modo pantalla completa.");
+}
+});
+
+/* TEMA CLARO / OSCURO */
+const themeButton = document.getElementById("theme-toggle");
+
+function applyTheme(theme) {
+const dark = theme === "dark";
+document.documentElement.dataset.theme = theme;
+themeButton.setAttribute("aria-pressed", String(dark));
+document.getElementById("theme-icon").textContent = dark ? "☀" : "☾";
+document.getElementById("theme-label").textContent = dark ? "Claro" : "Oscuro";
+document.querySelector('meta[name="theme-color"]').content =
+dark ? "#101111" : "#f4f4f2";
+}
+
+applyTheme(document.documentElement.dataset.theme || "light");
+
+themeButton.addEventListener("click", () => {
+const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+applyTheme(theme);
+try {
+localStorage.setItem("cinescope-theme", theme);
+} catch {}
+});
+
+fetchMovies();
+</script>
 </body>
 </html>
 
