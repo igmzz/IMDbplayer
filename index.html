@@ -347,21 +347,21 @@ CineScope
 <section class="page-section" id="events-section" hidden>
 <div class="events-intro">
 <h1>Eventos<br><span>en directo.</span></h1>
-<p>Introduce el número del evento para cargar su reproductor.</p>
+<p>Introduce el número del stream para cargar su reproductor.</p>
 </div>
 <div class="section-head">
 <h2>Reproductor de eventos</h2>
-<span id="event-current-label">Stream 6</span>
+<span id="event-current-label">Sin seleccionar</span>
 </div>
 <div class="event-controls">
-<label for="event-number">Número del evento</label>
-<input id="event-number" type="number" min="1" step="1" value="-" inputmode="numeric">
+<label for="event-number">Número del stream</label>
+<input id="event-number" type="number" min="1" step="1" placeholder="Introduce el número" inputmode="numeric">
 <button id="load-event" type="button">Cargar evento</button>
 </div>
 <div class="event-frame-wrap">
-<iframe id="event-frame" src="https://dlstreams.pk/stream/stream-6.php" title="Reproductor del evento" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+<iframe id="event-frame" src="https://dlstreams.pk/stream/stream-.php" title="Reproductor del evento" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </div>
-<p class="event-help">Cambia el número y pulsa «Cargar evento» para abrir el stream correspondiente. Si el sitio externo bloquea la inserción, tendrás que abrirlo directamente en su página.</p>
+<p class="event-help">Introduce un número y pulsa «Cargar evento» para abrir el stream correspondiente. No se carga ningún stream automáticamente. Si el sitio externo bloquea la inserción, tendrás que abrirlo directamente en su página.</p>
 </section>
 </main>
 <footer>Información y pósteres proporcionados por TMDB. CineScope es un proyecto independiente.</footer>
