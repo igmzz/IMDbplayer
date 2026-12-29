@@ -238,10 +238,12 @@ flex:1;aspect-ratio:auto;min-height:0
 .event-controls button{border:0;background:var(--action);color:var(--action-text);border-radius:8px;padding:13px 20px;font-weight:700}
 .event-frame-wrap{width:100%;aspect-ratio:16/9;min-height:320px;max-height:75vh;background:#000;border-radius:14px;overflow:hidden}
 .event-frame-wrap iframe{width:100%;height:100%;display:block;border:0}
+.event-list-wrap{width:100%;height:650px;min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.event-list-wrap iframe{width:100%;height:100%;display:block;border:0;background:#fff}
 .event-help{font-size:12px;color:var(--muted);margin:12px 0 45px}
 @media(max-width:600px){
  .header-actions{gap:8px}.main-nav{gap:5px}.nav-button{padding:9px 11px;font-size:12px}
- .events-intro{padding:32px 0 20px}.event-controls{align-items:stretch}.event-controls label{width:100%}.event-controls input{flex:1;width:100%}.event-controls button{width:100%}.event-frame-wrap{min-height:220px;aspect-ratio:16/9}
+ .events-intro{padding:32px 0 20px}.event-controls{align-items:stretch}.event-controls label{width:100%}.event-controls input{flex:1;width:100%}.event-controls button{width:100%}.event-frame-wrap{min-height:220px;aspect-ratio:16/9}.event-list-wrap{height:70vh;min-height:420px}
 }
 
 @media(max-width:1100px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -362,6 +364,15 @@ CineScope
 <iframe id="event-frame" src="https://dlstreams.pk/stream/stream-.php" title="Reproductor del evento" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </div>
 <p class="event-help">Introduce un número y pulsa «Cargar evento» para abrir el stream correspondiente. No se carga ningún stream automáticamente. Si el sitio externo bloquea la inserción, tendrás que abrirlo directamente en su página.</p>
+
+<div class="section-head">
+<h2>Listado de eventos · DaddyLive</h2>
+<span>Fuente externa</span>
+</div>
+<div class="event-list-wrap">
+<iframe src="https://daddylive.day/api/events" title="Listado de eventos de DaddyLive" loading="lazy" referrerpolicy="no-referrer"></iframe>
+</div>
+<p class="event-help">Listado externo de DaddyLive. Si no aparece dentro de CineScope, puede que la web no permita mostrarse en un iframe; puedes abrirlo directamente en <a href="https://daddylive.day/api/events" target="_blank" rel="noopener noreferrer">daddylive.day/api/events</a>.</p>
 </section>
 </main>
 <footer>Información y pósteres proporcionados por TMDB. CineScope es un proyecto independiente.</footer>
