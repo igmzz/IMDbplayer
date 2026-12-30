@@ -238,12 +238,20 @@ flex:1;aspect-ratio:auto;min-height:0
 .event-controls button{border:0;background:var(--action);color:var(--action-text);border-radius:8px;padding:13px 20px;font-weight:700}
 .event-frame-wrap{width:100%;aspect-ratio:16/9;min-height:320px;max-height:75vh;background:#000;border-radius:14px;overflow:hidden}
 .event-frame-wrap iframe{width:100%;height:100%;display:block;border:0}
+.event-server{margin:0 0 24px}
+.event-server .section-head{margin-top:24px}
 .event-list-wrap{width:100%;height:650px;min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .event-list-wrap iframe{width:100%;height:100%;display:block;border:0;background:#fff}
+.channel-url-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0 20px}
+.channel-url-controls label{font-size:13px;font-weight:700;width:100%}
+.channel-url-controls textarea{display:block;width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg);color:var(--text);font:inherit}
+.channel-url-controls button{border:0;background:var(--action);color:var(--action-text);border-radius:8px;padding:13px 20px;font-weight:700}
+.channel-player-wrap{width:100%;height:650px;min-height:420px;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.channel-player-wrap iframe{width:100%;height:100%;display:block;border:0;background:#000}
 .event-help{font-size:12px;color:var(--muted);margin:12px 0 45px}
 @media(max-width:600px){
  .header-actions{gap:8px}.main-nav{gap:5px}.nav-button{padding:9px 11px;font-size:12px}
- .events-intro{padding:32px 0 20px}.event-controls{align-items:stretch}.event-controls label{width:100%}.event-controls input{flex:1;width:100%}.event-controls button{width:100%}.event-frame-wrap{min-height:220px;aspect-ratio:16/9}.event-list-wrap{height:70vh;min-height:420px}
+ .events-intro{padding:32px 0 20px}.event-controls{align-items:stretch}.event-controls label{width:100%}.event-controls input{flex:1;width:100%}.event-controls button{width:100%}.event-frame-wrap{min-height:220px;aspect-ratio:16/9}.event-list-wrap{height:70vh;min-height:420px}.channel-url-controls button{width:100%}.channel-player-wrap{height:70vh;min-height:420px}
 }
 
 @media(max-width:1100px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -352,18 +360,29 @@ CineScope
 <p>Introduce el número del stream para cargar su reproductor.</p>
 </div>
 <div class="section-head">
-<h2>Reproductor de eventos</h2>
+<h2>Número del evento</h2>
 <span id="event-current-label">Sin seleccionar</span>
 </div>
 <div class="event-controls">
-<label for="event-number">Número del stream</label>
+<label for="event-number">Número del stream (se aplica a los dos servidores)</label>
 <input id="event-number" type="number" min="1" step="1" placeholder="Introduce el número" inputmode="numeric">
-<button id="load-event" type="button">Cargar evento</button>
+<button id="load-event" type="button">Cargar en los dos servidores</button>
 </div>
+
+<div class="event-server">
+<div class="section-head"><h2>Servidor 1 · DLStreams</h2><span> /stream/ </span></div>
 <div class="event-frame-wrap">
-<iframe id="event-frame" src="https://dlstreams.pk/stream/stream-.php" title="Reproductor del evento" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+<iframe id="event-frame" src="https://dlstreams.pk/stream/stream-.php" title="Servidor 1 del evento" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </div>
-<p class="event-help">Introduce un número y pulsa «Cargar evento» para abrir el stream correspondiente. No se carga ningún stream automáticamente. Si el sitio externo bloquea la inserción, tendrás que abrirlo directamente en su página.</p>
+</div>
+
+<div class="event-server">
+<div class="section-head"><h2>Servidor 2 · DLStreams Cast</h2><span> /cast/ </span></div>
+<div class="event-frame-wrap">
+<iframe id="event-frame-2" src="https://dlstreams.pk/cast/stream-.php" title="Servidor 2 del evento" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+</div>
+</div>
+<p class="event-help">Introduce un único número y pulsa «Cargar en los dos servidores». Se actualizarán ambos reproductores con ese número. Ningún evento se carga automáticamente al abrir la página.</p>
 
 <div class="section-head">
 <h2>Listado de eventos · DaddyLive</h2>
@@ -373,6 +392,20 @@ CineScope
 <iframe src="https://daddylive.day/api/events" title="Listado de eventos de DaddyLive" loading="lazy" referrerpolicy="no-referrer"></iframe>
 </div>
 <p class="event-help">Listado externo de DaddyLive. Si no aparece dentro de CineScope, puede que la web no permita mostrarse en un iframe; puedes abrirlo directamente en <a href="https://daddylive.day/api/events" target="_blank" rel="noopener noreferrer">daddylive.day/api/events</a>.</p>
+
+<div class="section-head">
+<h2>Reproducir enlace de canal · DaddyLive</h2>
+<span id="channel-player-label">Sin enlace seleccionado</span>
+</div>
+<div class="channel-url-controls">
+<label for="channel-url">Pega aquí la dirección del canal (URL)</label>
+<textarea id="channel-url" placeholder="https://daddylive.day/player/embed.php?id=...&amp;source=tv19" spellcheck="false"></textarea>
+<button id="load-channel-url" type="button">Cargar reproductor</button>
+</div>
+<div class="channel-player-wrap">
+<iframe id="channel-player-frame" src="about:blank" title="Reproductor de canal DaddyLive" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe>
+</div>
+<p class="event-help">Pega la URL que aparece en el campo <code>url</code> del listado y pulsa «Cargar reproductor». Por seguridad, solo se aceptan enlaces HTTPS de daddylive.day con la ruta /player/embed.php. Si DaddyLive impide la inserción externa, el reproductor podría no mostrarse.</p>
 </section>
 </main>
 <footer>Información y pósteres proporcionados por TMDB. CineScope es un proyecto independiente.</footer>
@@ -845,7 +878,11 @@ const navMovies = document.getElementById("nav-movies");
 const navEvents = document.getElementById("nav-events");
 const eventNumberInput = document.getElementById("event-number");
 const eventFrame = document.getElementById("event-frame");
+const eventFrame2 = document.getElementById("event-frame-2");
 const eventCurrentLabel = document.getElementById("event-current-label");
+const channelUrlInput = document.getElementById("channel-url");
+const channelPlayerFrame = document.getElementById("channel-player-frame");
+const channelPlayerLabel = document.getElementById("channel-player-label");
 
 function showSection(section) {
   const showEvents = section === "events";
@@ -858,6 +895,36 @@ function showSection(section) {
   if (showEvents) window.scrollTo({top: 0, behavior: "smooth"});
 }
 
+function loadChannelUrl() {
+  const rawUrl = channelUrlInput.value.trim();
+  if (!rawUrl) {
+    channelUrlInput.setCustomValidity("Pega primero la dirección del canal.");
+    channelUrlInput.reportValidity();
+    return;
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    channelUrlInput.setCustomValidity("La dirección no parece una URL válida.");
+    channelUrlInput.reportValidity();
+    return;
+  }
+
+  if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "daddylive.day" || parsedUrl.pathname !== "/player/embed.php") {
+    channelUrlInput.setCustomValidity("Usa una URL HTTPS de daddylive.day/player/embed.php.");
+    channelUrlInput.reportValidity();
+    return;
+  }
+
+  channelUrlInput.setCustomValidity("");
+  channelPlayerFrame.src = parsedUrl.href;
+  channelPlayerLabel.textContent = parsedUrl.searchParams.get("id")
+    ? `Canal ${parsedUrl.searchParams.get("id")}`
+    : "Canal cargado";
+}
+
 function loadEvent() {
   const number = eventNumberInput.value.trim();
   if (!/^\d+$/.test(number) || Number(number) < 1) {
@@ -866,13 +933,20 @@ function loadEvent() {
     return;
   }
   eventNumberInput.setCustomValidity("");
-  eventFrame.src = `https://dlstreams.pk/stream/stream-${encodeURIComponent(number)}.php`;
-  eventCurrentLabel.textContent = `Stream ${number}`;
+  const safeNumber = encodeURIComponent(number);
+  eventFrame.src = `https://dlstreams.pk/stream/stream-${safeNumber}.php`;
+  eventFrame2.src = `https://dlstreams.pk/cast/stream-${safeNumber}.php`;
+  eventCurrentLabel.textContent = `Stream ${number} · Servidores 1 y 2`;
 }
 
 navMovies.addEventListener("click", () => showSection("movies"));
 navEvents.addEventListener("click", () => showSection("events"));
 document.getElementById("load-event").addEventListener("click", loadEvent);
+document.getElementById("load-channel-url").addEventListener("click", loadChannelUrl);
+channelUrlInput.addEventListener("input", () => channelUrlInput.setCustomValidity(""));
+channelUrlInput.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") loadChannelUrl();
+});
 eventNumberInput.addEventListener("keydown", event => {
   if (event.key === "Enter") loadEvent();
 });
